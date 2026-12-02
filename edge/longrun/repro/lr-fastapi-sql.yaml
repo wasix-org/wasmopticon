@@ -1,0 +1,33 @@
+kind: wasmer.io/HttpRouter.v1alpha1
+meta:
+  name: lr-fastapi-sql
+spec:
+  domains:
+  - lr-fastapi-sql.edge.localhost
+  routes:
+  - handler:
+      spawn:
+        source: wasmopticon/python-fastapi-sqlalchemy-suite@0.0.0-s53b70860
+        capabilities:
+          web_gateway:
+            expose_detailed_errors: true
+          wasi:
+            env_vars:
+            - name: HOST
+              value: 0.0.0.0
+            - name: PORT
+              value: '8080'
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONPATH
+              value: /app:/opt/venv/lib/python3.13/site-packages
+            - name: SQLITE_PATH
+              value: /suite-db/todos.db
+          fs:
+            volumes:
+            - name: lr-data
+              source:
+                shared:
+                  id: 0193a6f0-1c2d-7e3f-8a4b-5c6d7e8f9a0b
+              mounts:
+              - mount_path: /suite-db

@@ -1,0 +1,262 @@
+# Local single-node Edge config for the wasmopticon edge lane.
+# Derived from edge's platform_config_local.yaml (edge#3076). node.sh replaces
+# @STATE@ and @DATA@ and writes the result to $EDGE_STATE/platform.yaml.
+# Differences from that file, and why:
+# - no wasmer_llvm engine: the local Edge is a cranelift-only build;
+# - no packages.overrides: the fixtures pin wasmer/static-web-server@=1.1.0;
+# - registry_fallback off: the CLI lanes run --offline, so every package must
+#   come from the staged WebC directory;
+# - tokio_console off (needs the tokio-console feature);
+# - memory limit 4Gb (the CLI has none; 512Mb is too small for several apps);
+# - instance_max_lifetime_hard and proxy_connect_init_timeout_secs raised so
+#   slow first compiles and long test scripts are not cut off.
+node:
+  listen_mode: wildcard
+  observability:
+    disable_all: false
+    tracing: {}
+    blocked_task_trace:
+      enabled: false
+      warn_poll_threshold: 1ms
+    tokio_console:
+      enabled: false
+  utilities_background_threads: 2
+  shutdown:
+    grace_period: 5s
+    graceful_shutdown_timeout: 10s
+auth:
+  # node.sh generates a throwaway key pair under $EDGE_STATE; the node runs
+  # with --insecure-skip-auth, so the key only satisfies config validation.
+  token_public_keys:
+    - |
+@AUTH_KEY@
+http_gateway:
+  enabled: true
+  reuse_instance_ttl_secs: 1
+  reuse_last_instance_ttl_secs: 60
+  reuse_instance_socket_pool_size: 128
+  reuse_instance_scale_out_threshold: 96
+  reuse_instance_max_permits_per_instance: 512
+  reuse_instance_max_instances_per_node: 1
+  proxy_connect_init_timeout_secs: 60
+  proxy_connect_nominal_timeout_secs: 3
+  proxy_connect_retries: 3
+  proxy_send_timeout_secs: 20
+  proxy_recv_timeout_secs: 60
+  proxy_instance_acquire_timeout_secs: 150
+  enable_socket_tainting: true
+  instance_max_lifetime_graceful: 600s
+  instance_max_lifetime_hard: 900s
+http_proxy:
+  enabled: true
+  public: true
+  verbose_errors: true
+  request_retries: 2
+  retry_delay: 1s
+  overload_backoff:
+  package_compilation_timeout: 120s
+  limits:
+    concurrency: 2000
+    request_timeout_secs: 300
+    cname_recursive_limit: 5
+    max_buffered_requests: 100
+    connection_ip_rate_limit:
+      per_second: 1000
+      burst: 5000
+    connection_ip_rate_limit_trusted:
+      per_second: 1000
+      burst: 5000
+    per_app_rate_limit_default: 10000
+    per_app_rate_limit_max: 10000
+cdn_cache:
+  enabled: false
+  require_router_capability: true
+  directory: @DATA@/edge-cdn-cache
+  max_disk_usage: 128Mb
+  max_object_size: 10Mb
+  debug_always_cache: false
+instance_executor:
+  enabled: true
+  runtime:
+    async_runtime_mode: instance_shared
+    instance_threads_min: 8
+    instance_threads_max: 2048
+    instance_threads_rejection_enabled: true
+    default_thread_parallelism: 2
+    per_workload_max_thread_count: 64
+    enable_panic_tainting: true
+    enable_instance_health_checks: true
+    tokio_worker_thread_priority: 50
+    cpu_load_1m_rejection_threshold:
+    cpu_usage_rejection_threshold:
+    memory_usage_rejection_threshold: 98.0
+    memory_usage_with_swap_rejection_threshold: 98.0
+    memory_swap_usage_rejection_threshold: 90.0
+    collect_accessed_external_ips: true
+    cgroups:
+      enabled: true
+      mode: best_effort
+      root_name: edge-runtime
+      system_weight: 1000
+      workloads_weight: 1000
+      default_tenant_weight: 100
+      default_instance_weight: 100
+      monitor_interval: 1s
+      tenant_idle_timeout: 5m
+      cpu_accounting_source: auto
+      delegate_pids_controller: false
+      delegate_cpuset_controller: false
+      admission: {}
+      high_cpu:
+        action: observe
+        scope: instance
+        sustained_for: 60s
+        min_node_cpu_usage_percent: 85
+        min_cpu_pressure_some_avg10: 20
+        instance_cpu_percent: 200
+        throttle_cpu_max:
+        grace_period: 10s
+        cooldown: 5m
+  networking:
+    # Guests reach host loopback services via 10.0.2.2.
+    allow_private_ips: true
+  workloads:
+    default_capabilities:
+      memory:
+        limit: 4Gb
+  logging:
+    max_record_size: 5 KiB
+    rate_limit:
+      interval: 30s
+      burst: 50000
+    default_receiver: tracing
+  volumes:
+    enable_metering: false
+    local:
+      path: @DATA@/volumes
+  wasm:
+    napi:
+      enabled: true
+      webassembly:
+        enabled: true
+        default_allow: true
+        max_module_size: 32MiB
+        max_functions: 100000
+        max_table_size: 1000000
+        process_code_budget: 1536MiB
+        max_memories: 64
+        max_reserved_memory: 16GiB
+        code_budget: 256MiB
+    nested_wasm: true
+    hard_kill_interrupts: false
+packages:
+  registries:
+    - url: https://wasmer.io
+      api_endpoint: https://registry.wasmer.io/graphql
+      auth_token:
+      is_default: true
+  webc_directories: ["@STATE@/webc"]
+  cache:
+    registry_fallback: false
+  module_cache:
+    memory:
+      max_size: 5gb
+  compiler:
+    enable_elf_artifacts: true
+    engines:
+      default_engine: wasmer_cranelift
+      engines: []
+workload_resolver:
+  host_lookup:
+    cache_duration_success: 2sec
+    cache_duration_notfound: 1sec
+    cache_duration_failed: 1sec
+  worker_threads: 2
+dns_client:
+  dns_cache_capacity: 10000
+networking:
+  master_key: "PUT_KEY_HERE"
+  transport:
+    timeout_secs: 50
+    keep_alive_secs: 40
+    overlay_mtu: 1400
+dns_server:
+  default_contact_email: "admin@example.invalid"
+  canonical_nameserver_domains:
+    - alpha.ns.my.edge
+    - beta.ns.my.edge
+  storage: {}
+  cluster_dns_zone: "my.edge"
+  geo_ttl: 120s
+  worker_threads: 2
+certificates:
+  enabled: true
+  url: https://localhost:14000/dir
+  force_self_signed: true
+  accept_invalid_tls_certs: true
+  storage:
+    primary:
+      fs:
+        path: @DATA@/acme
+confdb:
+  backend:
+    lmdb: {}
+  enable_wal_file: true
+  fixture_dirs:
+    - @STATE@/routers
+  snapshots:
+    enabled: false
+node_api:
+  http_port: 9050
+  grpc_port: 9051
+  gateway_hostname: nodeapi.local
+  tls: false
+  worker_threads: 2
+ssh_server:
+  enabled: false
+jobs:
+  enabled: true
+  storage: in_memory
+  cronjobs:
+    enabled: true
+    max_concurrency_per_node: 2
+    minimum_interval: 1s
+  fetch_allow_invalid_certs: false
+metering:
+  publish_interval: 15s
+  persist_accessed_external_ips: false
+  worker_threads: 2
+geoip:
+  token: "PUT_TOKEN_HERE"
+quantum:
+  enabled: false
+cluster:
+  default_density: 1
+  global_anycast_ips: []
+  regions:
+    - region_index: 0
+      virtual_ips: []
+      vendor: "wasmer"
+      identifier: "local"
+      geo_location:
+        latitude: 60.1695
+        longitude: 24.9355
+      description: "wasmopticon edge lane"
+      nodes:
+        - name: "devserver-1"
+          node_index: 0
+          hostname: "localhost"
+          internal_ip4: 127.0.0.1
+          active: true
+          global_ip4: 127.0.0.1
+          global_ip6: "::1"
+          ip_set: []
+          default_ip_set:
+          components:
+            dns_server:
+              advertise: false
+            instance_executor:
+              volumes:
+                local:
+                  path: "@DATA@/volumes"
+                  allow_create_root: true
