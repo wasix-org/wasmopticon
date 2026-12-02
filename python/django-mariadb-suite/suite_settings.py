@@ -1,6 +1,8 @@
+import os
+
 from mysite.settings import *
 
-ALLOWED_HOSTS = ["127.0.0.1"]
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1").split(",")
 DEBUG = False
 ROOT_URLCONF = "suite_urls"
 WHITENOISE_USE_FINDERS = True

@@ -46,6 +46,11 @@ def digest(path, cache={}):
     if key not in cache:
         with path.open("rb") as handle:
             cache[key] = hashlib.file_digest(handle, "sha256").hexdigest()
+    # Edge (wasmer's WebcHash::for_file) caches the hash in <name>.sha256 next
+    # to the real file and trusts it unchecked; drop one left from before a rebuild.
+    sidecar = path.with_name(path.name + ".sha256")
+    if sidecar.is_file() and sidecar.read_bytes().hex() != cache[key]:
+        sidecar.unlink()
     return cache[key]
 
 

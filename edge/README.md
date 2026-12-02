@@ -75,3 +75,19 @@ Mapping from `wasmer run` to the router:
   a fixture-dir router and through a router the shim upserted at runtime.
 - [S] WebC directories are read once at startup
   (`crates/edge/src/omni/builder.rs`), so restage means restart.
+
+## Build Edge with jemalloc
+
+Build a local Edge with `cargo build --release -p edge-cli --features jemalloc`,
+as production does (`CARGO_FEATURES_RELEASE` in edge's devopx). Without the
+feature, edge-cli uses glibc malloc, whose per-thread arenas keep the large
+short-lived allocations made per Python spawn and per request. Measured on
+edge#3076 5837aab91 with python/flask-starter-suite (spawn, request, purge; one
+live instance):
+
+| Allocator | Node anon memory | At 0 instances |
+| --- | --- | --- |
+| glibc | +35–41 MB per cycle (616 → 1104 MB in 15 cycles) | 1080 MB |
+| jemalloc | flat (589 → 600 MB in 100 cycles) | 512 MB, fixed-size caches |
+
+On glibc the node reached 9.7 GB during a full suite run and was OOM-killed.

@@ -71,6 +71,9 @@ def parse(argv):
         elif item in VALUE_FLAGS:
             flags.setdefault(item, []).append(argv[i + 1])
             i += 1
+        elif item.startswith("--net="):
+            # Network rules have no router equivalent; Edge applies its own policy.
+            flags.setdefault("--net", []).append(item.split("=", 1)[1])
         elif item in BOOL_FLAGS:
             flags.setdefault(item, []).append(True)
         elif item.startswith("-"):
