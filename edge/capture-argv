@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""WASMER_BIN recorder for coldstart.py (written by an AI agent, Claude).
+
+Records the first server-starting `wasmer run` (one with --publish/--net) of a
+fixture's test.sh as a JSON line in $RECORD_OUT, then exits 3 without serving,
+so the test fails fast. Every other invocation goes to the real v2 CLI in
+$REAL_V2. Drive it with:
+
+  REAL_V2=$N/bin/wasmer-v2 RECORD_OUT=argv.jsonl RECORD_CASE=<label> \
+    ./wasix-suite.py --v2 edge/capture-argv --filter <label> --retry-on-timeout 0 --output <tmp>
+"""
+import json
+import os
+import sys
+
+argv = sys.argv[1:]
+if argv and argv[0] == "run" and "--help" not in argv and ("--publish" in argv or "-p" in argv or "--net" in argv):
+    with open(os.environ["RECORD_OUT"], "a") as out:
+        out.write(json.dumps({"case": os.environ.get("RECORD_CASE"), "cwd": os.getcwd(), "argv": argv,
+                              "PORT": os.environ.get("PORT")}) + "\n")
+    sys.exit(3)
+v2 = os.environ["REAL_V2"]
+os.execv(v2, [v2, *argv])

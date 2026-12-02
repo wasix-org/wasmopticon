@@ -1,0 +1,45 @@
+kind: wasmer.io/HttpRouter.v1alpha1
+meta:
+  name: lr-laravel
+spec:
+  domains:
+  - lr-laravel.edge.localhost
+  routes:
+  - handler:
+      spawn:
+        source: wasmopticon/php-laravel-starter-suite@0.0.0-s4c28f5a6
+        capabilities:
+          web_gateway:
+            expose_detailed_errors: true
+          wasi:
+            env_vars:
+            - name: PHP_INI_SCAN_DIR
+              value: /opt/assets
+            - name: PHPIX_PHP_THREADS
+              value: '1'
+            - name: APP_ENV
+              value: production
+            - name: APP_DEBUG
+              value: 'false'
+            - name: APP_KEY
+              value: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            - name: APP_URL
+              value: http://127.0.0.1
+            - name: LOG_CHANNEL
+              value: stderr
+            - name: SESSION_DRIVER
+              value: cookie
+            - name: CACHE_STORE
+              value: file
+            - name: QUEUE_CONNECTION
+              value: sync
+            - name: DB_CONNECTION
+              value: sqlite
+            - name: DB_DATABASE
+              value: /tmp/starter.sqlite
+            cli_args:
+            - -S
+            - 0.0.0.0:8080
+            - -t
+            - /app/public
+        command: local
