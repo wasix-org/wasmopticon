@@ -226,6 +226,9 @@ def run_fixture(name, config, selected, args, lanes, ports, output, docker, dock
                     work / f"{lane}-{attempt}.log", output,
                 )
                 result["port"] = int(test_env["PORT"])
+                if lane == "edge" and not (Path(test_env["EDGE_WORK"]) / "edge-router.json").exists():
+                    # Every fixture serves over --publish, so a run that never reached Edge is a harness gap.
+                    result.update(status="fail", reason="no router was upserted; the server ran on the CLI, not Edge")
                 if "DB_PORT" in test_env and config.get("database_port"):
                     result["database_port"] = int(test_env["DB_PORT"])
                 attempts.append(result)

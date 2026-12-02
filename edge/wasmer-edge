@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,9 +61,8 @@ def parse(argv):
     i = 0
     while i < len(argv):
         item = argv[i]
-        if positional:
-            positional.append(item)
-        elif item == "--":
+        # Like the CLI, flags may follow the package; only `--` ends flag parsing.
+        if item == "--":
             positional.extend(argv[i + 1:] or [])
             break
         elif item.startswith("-") and "=" in item and item.split("=", 1)[0] in VALUE_FLAGS:
@@ -95,6 +95,46 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def host_mounts(flags):
+    """(host dir, guest path) pairs from --volume HOST:GUEST, --mapdir GUEST:HOST and --dir DIR."""
+    mounts = [tuple(v.split(":", 1)) for v in flags.get("--volume", [])]
+    mounts += [tuple(reversed(v.split(":", 1))) for v in flags.get("--mapdir", [])]
+    mounts += [(v, v) for v in flags.get("--dir", [])]
+    for host, guest in mounts:
+        if not Path(host).is_dir():
+            sys.exit(f"wasmer-edge: host mount {host} is not a directory")
+    return mounts
+
+
+def edge_volumes(state, name, mounts):
+    """Map host mounts to Edge shared volumes whose data directory is the host directory.
+
+    A shared volume lives in <volumes.local.path>/<id>/data as plain host files.
+    Pre-creating `data` as a symlink to the host directory before the first
+    mount makes the guest's writes visible on the host and vice versa. The id
+    is derived from the router and both paths, so every run gets a new volume.
+    """
+    if not mounts:
+        return []
+    found = re.search(r"^  volumes:\n(?:    .*\n)*?    local:\n      path: (.+)$", (state / "platform.yaml").read_text(), re.M)
+    if not found:
+        sys.exit("wasmer-edge: no instance_executor volumes.local.path in platform.yaml")
+    root = Path(found.group(1).strip().strip('"'))
+    volumes = []
+    for i, (host, guest) in enumerate(mounts):
+        host = Path(host).resolve()
+        volume_id = uuid.uuid5(uuid.NAMESPACE_URL, f"wasmer-edge:{name}:{guest}:{host}")
+        volume = root / str(volume_id)
+        volume.mkdir(parents=True, exist_ok=True)
+        data = volume / "data"
+        if data.is_symlink() or not data.exists():
+            data.unlink(missing_ok=True)
+            data.symlink_to(host, target_is_directory=True)
+        volumes.append({"name": f"host{i}", "source": {"shared": {"id": str(volume_id)}}, "mounts": [{"mount_path": guest}]})
+        log({"event": "volume", "host": str(host), "guest": guest, "id": str(volume_id), "dir": str(volume)})
+    return volumes
+
+
 def main():
     argv = sys.argv[1:]
     if not argv or argv[0] != "run" or "--help" in argv[1:] or "-h" in argv[1:]:
@@ -114,8 +154,7 @@ def main():
         for webc in Path(registry).glob("*/*/*.webc"):
             if sha256(webc) not in index["webc"]:
                 sys.exit(f"wasmer-edge: registry WebC {webc} is not staged; restage needed")
-    if flags.get("--volume") or flags.get("--mapdir") or flags.get("--dir"):
-        sys.exit("wasmer-edge: host directory mounts are not supported on the edge lane")
+    mounts = host_mounts(flags)
 
     publish = (flags.get("--publish") or flags.get("-p"))[0]
     parts = publish.split(":")
@@ -133,16 +172,23 @@ def main():
     alias = os.environ.get("EDGE_HOST_ALIAS", "10.0.2.2")
     env = dict(app_env)
     rewritten = {}
+    # The test's own address (the --publish listen port) becomes the router
+    # domain, as hostproxy.py maps it in Origin and Referer, so an app's ORIGIN
+    # or public URL agrees with the Origin the guest sees. Other loopback
+    # addresses (databases, upstreams on the host) go to the host alias.
+    loopback = re.compile(r"(?<![\w.-])(127\.0\.0\.1|localhost)(?::(\d+))?\b")
     for item in flags.get("--env", []) + flags.get("-e", []):
         key, _, value = item.partition("=")
         if key not in BIND_KEYS and re.search(r"\b(127\.0\.0\.1|localhost)\b", value):
             rewritten[key] = value
-            value = re.sub(r"\b(127\.0\.0\.1|localhost)\b", alias, value)
+            value = loopback.sub(lambda m: domain if m.group(2) == listen_port else alias + (":" + m.group(2) if m.group(2) else ""), value)
         env[key] = value
 
+    volumes = edge_volumes(state, name, mounts)
     spawn = {
         "source": package_id,
         "capabilities": {
+            **({"fs": {"volumes": volumes}} if volumes else {}),
             "web_gateway": {"expose_detailed_errors": True},
             "wasi": {"env_vars": [{"name": k, "value": v} for k, v in env.items()], **({"cli_args": args} if args else {})},
         },
@@ -177,11 +223,16 @@ def main():
         sys.executable, str(HERE / "hostproxy.py"),
         "--listen", f"{listen_host}:{listen_port}", "--host", domain,
         "--upstream", f"127.0.0.1:{node['http_port']}",
-        "--events", str(work / "edge-shim.log"), "--purge-on-exit",
+        # On exit, delete the router rather than purging with a request: a purge
+        # request is served by a fresh instance, which restarts the app (DB
+        # connections, volume writes) after the test ended. The test's own
+        # instance then idles out (reuse_last_instance_ttl_secs).
+        "--events", str(work / "edge-shim.log"),
+        "--on-exit", f"{edge} api confdb entity-delete wasmer.io/HttpRouter.v1alpha1:{name}",
         "--tail-log", node["log"], "--tail-match", domain,
     ]
     log({"event": "exec_proxy", "argv": proxy})
-    os.execv(sys.executable, proxy)
+    os.execve(sys.executable, proxy, api_env)
 
 
 if __name__ == "__main__":

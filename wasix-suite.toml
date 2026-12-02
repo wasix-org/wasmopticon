@@ -51,6 +51,7 @@ timeout = 150
 
 [fixtures."javascript/cron-edgejs"]
 timeout = 90
+edge_skip = "asserts the server process exits 0 after POST /shutdown and the port then refuses connections; on Edge a guest exit only ends the instance and the next request starts a new one"
 
 [fixtures."static/astro-static-starter"]
 timeout = 180
@@ -85,3 +86,6 @@ timeout = 145
 [fixtures."static/hugo-theme-sample"]
 variants = ["mainroad", "ink", "paper-mod", "m10c", "photophobia"]
 timeout = 95
+
+[fixtures."javascript/worker-threads-edgejs"]
+edge_skip = "One-shot CLI program without an HTTP server; Edge would run it as a job, not a router."

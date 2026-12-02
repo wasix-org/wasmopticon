@@ -43,9 +43,10 @@ Mapping from `wasmer run` to the router:
   Edge guest loopback is the guest's own.
 - `--entrypoint` becomes `spawn.command`; trailing arguments become
   `cli_args`.
-- `--volume`, `--mapdir` and `--dir` are refused: Edge volumes are not host
-  directories.
-- On SIGTERM the proxy sends one request with `x-edge-purge-instances: 1`.
+- `--volume`, `--mapdir` and `--dir` become Edge shared volumes whose
+  `<volumes.local.path>/<id>/data` is a symlink to the host directory, so
+  both sides see the same files.
+- On SIGTERM the proxy deletes the router. (A purge request would be served by a fresh instance.) The test's instance idles out after `reuse_last_instance_ttl_secs`.
 
 `wasix-suite.toml` keys for this lane: `edge_skip = "<reason>"` and
 `edge_timeout = <seconds>`.
