@@ -2,7 +2,7 @@
 """WASMER_BIN shim that serves a fixture's `wasmer run --publish` from Edge.
 
 Every other invocation (non-`run` subcommands, `run --help`, and `run`
-without --publish/--net, i.e. one-shot helpers) is passed to the real v2 CLI
+without --publish, i.e. one-shot helpers and v1-style --net runs) is passed to the real v2 CLI
 in $WASMER_V2. A server run is turned into an HttpRouter upsert on the local
 Edge node, then hostproxy.py serves the published host port and forwards to
 Edge with the router's Host. See edge/README.md.
@@ -100,8 +100,9 @@ def main():
     if not argv or argv[0] != "run" or "--help" in argv[1:] or "-h" in argv[1:]:
         passthrough(argv, "not a server run")
     flags, package, args = parse(argv[1:])
-    if "--publish" not in flags and "-p" not in flags and "--net" not in flags:
-        passthrough(argv, "one-shot run without --publish/--net")
+    if "--publish" not in flags and "-p" not in flags:
+        # One-shot helpers (migrations, CLIs) and v1-style --net runs stay on the CLI.
+        passthrough(argv, "run without --publish")
 
     state = Path(os.environ["EDGE_STATE"])
     index = json.loads((state / "index.json").read_text())
@@ -116,9 +117,7 @@ def main():
     if flags.get("--volume") or flags.get("--mapdir") or flags.get("--dir"):
         sys.exit("wasmer-edge: host directory mounts are not supported on the edge lane")
 
-    publish = (flags.get("--publish") or flags.get("-p") or [None])[0]
-    if publish is None:
-        sys.exit("wasmer-edge: --net without --publish is the v1 path; run the edge lane with WASIX_LANE=v2")
+    publish = (flags.get("--publish") or flags.get("-p"))[0]
     parts = publish.split(":")
     listen_host, listen_port = (parts[0], parts[1]) if len(parts) == 3 else ("127.0.0.1", parts[0])
 

@@ -8,9 +8,10 @@
 #   EDGE_STATE     [$N/edge-state] staged WebCs, routers, node.json
 #   EDGE_DATA      [$EDGE_STATE/data] Edge --data-dir (confdb, compiler_cache)
 #   EDGE_LOGS      [$N/evidence/edge-suite/node] node logs (zstd on stop)
-#   EDGE_CPUS      optional taskset CPU list for the node
+#   EDGE_CPUS      optional CPU list for the node (e.g. 0-3)
 #   EDGE_RUST_LOG  [info,edge_runtime=debug,edge_gw=debug,edge_proxy=debug]
 #   EDGE_LOCK_HELD set to 1 when the caller already holds the node lock
+#   EDGE_MEMORY_MAX [6G] memory cap of the node's systemd unit (wasmopticon-edge-<base>)
 #   MIN_FREE_GB    [10] refuse to start below this much free space on /
 set -euo pipefail
 
@@ -56,17 +57,23 @@ print(open(template).read().replace("@AUTH_KEY@\n", key).replace("@STATE@", stat
 PY
     log=$logs/node-$(date +%Y%m%dT%H%M%S).log
     ln -sfn "$log" "$state/node.log"
-    local prefix=()
-    [[ -n ${EDGE_CPUS:-} ]] && prefix=(taskset -c "$EDGE_CPUS")
-    (
-        cd "$data"
-        export RUST_LOG=${EDGE_RUST_LOG:-info,edge_runtime=debug,edge_gw=debug,edge_proxy=debug}
-        exec "${prefix[@]}" "$EDGE_BIN" run --dev --data-dir "$data" -c "$state/platform.yaml" \
-            --insecure-skip-auth --http-port "$http_port" --https-port $((base + 443)) \
-            --ssh-port $((base + 22)) --dns-port $((base + 53)) \
-            --api-http-port $((base + 50)) --api-grpc-port $((base + 51))
-    ) >"$log" 2>&1 </dev/null 8>&- &
-    echo $! >"$state/node.pid"
+    # Run the node as a transient, memory-capped systemd service: a runaway node
+    # is OOM-killed alone (not the host session), and the node outlives the
+    # shell, session or unit that started it.
+    local unit=wasmopticon-edge-$base affinity=()
+    [[ -n ${EDGE_CPUS:-} ]] && affinity=(-p CPUAffinity="${EDGE_CPUS//,/ }")
+    sudo -n systemctl reset-failed "$unit" 2>/dev/null || true
+    rm -f "$state/node.pid"
+    sudo -n systemd-run -q --unit="$unit" --uid="$(id -u)" --gid="$(id -g)" \
+        -p MemoryMax="${EDGE_MEMORY_MAX:-6G}" -p MemorySwapMax=0 "${affinity[@]}" \
+        -p WorkingDirectory="$data" -p StandardOutput=append:"$log" -p StandardError=append:"$log" \
+        -E PATH="$PATH" -E HOME="$HOME" \
+        -E RUST_LOG="${EDGE_RUST_LOG:-info,edge_runtime=debug,edge_gw=debug,edge_proxy=debug}" \
+        "$EDGE_BIN" run --dev --data-dir "$data" -c "$state/platform.yaml" \
+        --insecure-skip-auth --http-port "$http_port" --https-port $((base + 443)) \
+        --ssh-port $((base + 22)) --dns-port $((base + 53)) \
+        --api-http-port $((base + 50)) --api-grpc-port $((base + 51))
+    systemctl show -p MainPID --value "$unit" >"$state/node.pid"
     local started=$SECONDS
     until curl -q --noproxy '*' -s -o /dev/null --max-time 1 "http://127.0.0.1:$http_port/"; do
         if ! pid >/dev/null; then echo "edge exited during startup; see $log" >&2; tail -30 "$log" >&2; exit 1; fi
@@ -100,9 +107,11 @@ stop() {
         kill -KILL "$p" 2>/dev/null || true
         echo "edge node stopped (pid $p)"
     fi
+    sudo -n systemctl stop "wasmopticon-edge-$base" 2>/dev/null || true
     rm -f "$state/node.pid"
-    # Compress finished logs; keep the current symlink target readable until restart.
-    find "$logs" -name 'node-*.log' -print0 | xargs -0 -r zstd -q --rm -f || true
+    # Compress this node's finished log (other nodes may share $logs).
+    local last
+    last=$(readlink "$state/node.log" 2>/dev/null) && [[ -f $last ]] && zstd -q --rm -f "$last" || true
 }
 
 restart() { stop; start; }
