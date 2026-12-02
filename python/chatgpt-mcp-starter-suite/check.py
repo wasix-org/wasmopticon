@@ -1,4 +1,6 @@
 import json
+import os
+import re
 import sys
 from http.client import HTTPConnection
 from urllib.parse import urlsplit
@@ -32,7 +34,13 @@ def main(origin):
         return response["result"]
 
     page = request(origin, "GET", "/", 200)
-    assert (origin + "/mcp").encode() in page and b"public sample data" in page
+    public = origin
+    if os.environ.get("SUITE_BACKEND") == "edge":
+        # On Edge the app sees the router's Host, so its absolute URLs use the router domain.
+        found = re.search(rb'(https?://[a-z0-9-]+\.edge\.localhost)/mcp', page)
+        assert found, page
+        public = found.group(1).decode()
+    assert (public + "/mcp").encode() in page and b"public sample data" in page
 
     protocol = "2025-06-18"
     initialized = call(
@@ -55,7 +63,7 @@ def main(origin):
     assert {tool["name"] for tool in tools["tools"]} == {"search", "fetch"}, tools
     search = call(3, "tools/call", {"name": "search", "arguments": {"query": "alice"}})
     assert not search.get("isError"), search
-    citation = origin + "/records/1"
+    citation = public + "/records/1"
     assert search["structuredContent"]["results"] == [
         {"id": "1", "title": "Alice order", "url": citation}
     ], search

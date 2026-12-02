@@ -64,7 +64,12 @@ until curl_local --fail "$url/" >"$run_dir/index" 2>/dev/null; do
 done
 
 grep -Fq 'Your Laravel app is running' "$run_dir/index"
-grep -Fq "src=\"$url/wasmer-starter-ui.js\"" "$run_dir/index"
+if [[ ${SUITE_BACKEND:-} == edge ]]; then
+    # On Edge APP_URL is the router domain, so asset URLs use it rather than $url.
+    grep -Eq 'src="http://[a-z0-9-]+\.edge\.localhost/wasmer-starter-ui\.js"' "$run_dir/index"
+else
+    grep -Fq "src=\"$url/wasmer-starter-ui.js\"" "$run_dir/index"
+fi
 curl_local --fail "$url/api/status" >"$run_dir/status.json"
 jq -e '.status == "ok" and .framework == "Laravel" and .version == "13.42.0"
        and (.php | startswith("8.4."))' "$run_dir/status.json" > /dev/null
