@@ -47,6 +47,7 @@ def args_for_cli():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--v1", help="released WASIX v1 Wasmer binary")
     parser.add_argument("--v2", help="WASIX v2 Wasmer binary with C API support")
+    parser.add_argument("--edge", help="edge/wasmer-edge shim; serves each fixture from a local Edge node (see edge/README.md)")
     parser.add_argument("--filter", action="append", default=[], help="fixture substring or glob; repeat to include more")
     parser.add_argument("--jobs", type=positive, default=1, help="fixtures to run concurrently (default 1)")
     parser.add_argument("--build", action="store_true", help="build every selected package with the first lane's binary")
@@ -59,7 +60,7 @@ def args_for_cli():
     if args.retry_on_timeout < 0:
         parser.error("--retry-on-timeout must be nonnegative")
     lanes = {}
-    for lane in ("v1", "v2"):
+    for lane in ("v1", "v2", "edge"):
         binary = getattr(args, lane)
         if binary:
             path = shutil.which(binary)
@@ -67,7 +68,9 @@ def args_for_cli():
                 parser.error(f"{lane} binary not executable: {binary}")
             lanes[lane] = str(Path(path).resolve())
     if not args.list and not lanes:
-        parser.error("provide --v1, --v2, or both")
+        parser.error("provide --v1, --v2, --edge, or a combination")
+    if "edge" in lanes and not (args.v2 or os.environ.get("WASMER_V2")):
+        parser.error("--edge needs --v2 (or WASMER_V2) for the shim's one-shot runs")
     return args, lanes
 
 
@@ -192,6 +195,9 @@ def run_fixture(name, config, selected, args, lanes, ports, output, docker, dock
             env[package_env] = str(package)
 
         for lane, binary in lanes.items():
+            if lane == "edge" and config.get("edge_skip"):
+                row["lanes"][lane] = {"status": "skip", "duration_s": None, "reason": config["edge_skip"]}
+                continue
             attempts = []
             for attempt in range(1, args.retry_on_timeout + 2):
                 if sha256(package) != row["webc_sha256"]:
@@ -200,15 +206,23 @@ def run_fixture(name, config, selected, args, lanes, ports, output, docker, dock
                 test_env = {
                     **env,
                     "WASMER_BIN": binary,
-                    "WASIX_LANE": lane,
+                    # The Edge node runs the v2 runtime, so fixtures take their v2 path.
+                    "WASIX_LANE": "v2" if lane == "edge" else lane,
                     "WASMER_DIR": str(work / f"{lane}-{attempt}-state"),
                     "WASMER_CACHE_DIR": str((args.cache_dir or output / "cache").resolve() / f"{lane}-cranelift"),
                     "PORT": ports.allocate(),
                 }
                 if config.get("database_port"):
                     test_env["DB_PORT"] = ports.allocate()
+                timeout = config.get("timeout", 180)
+                if lane == "edge":
+                    timeout = config.get("edge_timeout", timeout)
+                    test_env.update(
+                        SUITE_BACKEND="edge", EDGE_CASE=label, EDGE_ATTEMPT=str(attempt), EDGE_WORK=test_env["WASMER_DIR"],
+                        WASMER_V2=lanes.get("v2") or os.environ["WASMER_V2"],
+                    )
                 result = run_script(
-                    directory, "test.sh", script_args, test_env, config.get("timeout", 180),
+                    directory, "test.sh", script_args, test_env, timeout,
                     work / f"{lane}-{attempt}.log", output,
                 )
                 result["port"] = int(test_env["PORT"])
