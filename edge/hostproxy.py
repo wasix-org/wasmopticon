@@ -14,6 +14,7 @@ import asyncio
 import collections
 import json
 import os
+import re
 import signal
 import sys
 import time
@@ -70,8 +71,14 @@ async def splice(reader, writer):
 SEEN = set()
 
 
-async def tail(path, match):
-    """Echo node-log lines about this router or its instances (guest output)."""
+async def tail(path, match, workload=None):
+    """Echo node-log lines about this router or its instances (guest output).
+
+    Instances are learned from x-edge-instance-id and, with `workload`, from
+    the node's spawn spans, so a guest that dies before answering (no
+    instance header) still has its stderr echoed.
+    """
+    spawned = re.compile(r'workload=' + re.escape(workload) + r'@\S* instance_id="?([0-9a-f-]{36})') if workload else None
     try:
         handle = open(path, "rb")
     except OSError:
@@ -87,6 +94,8 @@ async def tail(path, match):
         *lines, pending = pending.split(b"\n")
         for line in lines:
             text = line.decode(errors="replace")
+            if spawned and (found := spawned.search(re.sub(r"\x1b\[[0-9;]*m", "", text))):
+                SEEN.add(found.group(1))
             if match in text or any(instance in text for instance in SEEN):
                 print(text, flush=True)
 
@@ -213,6 +222,7 @@ async def main():
     parser.add_argument("--on-exit", help="command to run after the purge (shlex string)")
     parser.add_argument("--tail-log", help="node log to echo matching lines from")
     parser.add_argument("--tail-match", default="\0", help="also echo lines containing this text")
+    parser.add_argument("--tail-workload", help="package name (without version) whose spawned instances to echo")
     args = parser.parse_args()
     args.upstream_host, _, port = args.upstream.rpartition(":")
     args.upstream_port = int(port)
@@ -223,7 +233,7 @@ async def main():
     )
     log(events, event="listening", listen=args.listen, host=args.host, pid=os.getpid())
     if args.tail_log:
-        asyncio.create_task(tail(args.tail_log, args.tail_match))
+        asyncio.create_task(tail(args.tail_log, args.tail_match, args.tail_workload))
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for signum in (signal.SIGTERM, signal.SIGINT):

@@ -18,6 +18,8 @@ from threading import Lock
 
 ROOT = Path(__file__).resolve().parent
 PACKAGE = ".anybuild/suite/package.webc"
+EDGEJS_ENGINES = ("quickjs", "external")
+EXTERNAL_SKIP = "external Edge.js engine needs napi; Edge-only"
 
 
 def discover():
@@ -36,6 +38,25 @@ def cases(name, config):
             yield label, package, [variant] if variant else [], env
 
 
+def edgejs_quickjs(path):
+    """True for a WebC whose manifest depends on wasmer/edgejs-quickjs.
+
+    The manifest precedes the volumes, so the first MiB holds it.
+    """
+    try:
+        with Path(path).open("rb") as handle:
+            return b"wasmer/edgejs-quickjs" in handle.read(1 << 20)
+    except OSError:
+        return False
+
+
+def engines(value):
+    result = [item.strip() for item in value.split(",") if item.strip()]
+    if not result or set(result) - set(EDGEJS_ENGINES):
+        raise argparse.ArgumentTypeError(f"comma-separated subset of {','.join(EDGEJS_ENGINES)}")
+    return result
+
+
 def positive(value):
     result = int(value)
     if result < 1:
@@ -48,6 +69,10 @@ def args_for_cli():
     parser.add_argument("--v1", help="released WASIX v1 Wasmer binary")
     parser.add_argument("--v2", help="WASIX v2 Wasmer binary with C API support")
     parser.add_argument("--edge", help="edge/wasmer-edge shim; serves each fixture from a local Edge node (see edge/README.md)")
+    parser.add_argument(
+        "--edgejs-engines", type=engines, default=list(EDGEJS_ENGINES),
+        help="Edge.js engines for the edge lane (default quickjs,external); external adds a <case>:external row",
+    )
     parser.add_argument("--filter", action="append", default=[], help="fixture substring or glob; repeat to include more")
     parser.add_argument("--jobs", type=positive, default=1, help="fixtures to run concurrently (default 1)")
     parser.add_argument("--build", action="store_true", help="build every selected package with the first lane's binary")
@@ -155,15 +180,29 @@ def run_fixture(name, config, selected, args, lanes, ports, output, docker, dock
         package = directory / package_path
         row = {"fixture": label, "webc_sha256": sha256(package), "lanes": {}}
         results.append(row)
+        external_rows = []
+
+        def external():
+            # Edge.js cases get a second edge-lane row on the external engine
+            # (wasmer/edgejs on the host's V8); stage.py derives its package.
+            if not external_rows and "edge" in lanes and "external" in args.edgejs_engines and edgejs_quickjs(package):
+                external_rows.append({"fixture": f"{label}:external", "webc_sha256": row["webc_sha256"],
+                                      "edgejs_engine": "external", "lanes": {}})
+                results.append(external_rows[0])
+            return external_rows
+
+        def finish(reason, status):
+            for item in (row, *external()):
+                case_result(reason, lanes, item, status)
+
         docker_mode = config.get("docker")
         reason = config.get("skip")
         if docker_mode and docker_mode not in docker:
             reason = f"Docker unavailable for {docker_mode} execution"
         if reason:
-            case_result(reason, lanes, row, "skip")
+            finish(reason, "skip")
             continue
 
-        work = output / "logs" / label.replace(":", "/")
         env = {**os.environ, **profile_env}
         # Python's support scripts need their own registry, prepared by build.sh.
         env.pop("REGISTRY_DIR", None)
@@ -173,6 +212,7 @@ def run_fixture(name, config, selected, args, lanes, ports, output, docker, dock
             env["PATH"] = f"{docker_wrapper}{os.pathsep}{env.get('PATH', os.defpath)}"
         if args.build:
             if package not in built:
+                work = output / "logs" / label.replace(":", "/")
                 build_env = {
                     **env,
                     "WASMER_BIN": next(iter(lanes.values())),
@@ -186,62 +226,75 @@ def run_fixture(name, config, selected, args, lanes, ports, output, docker, dock
             row["build"] = built[package]
             row["webc_sha256"] = sha256(package)
             if row["build"]["status"] != "pass":
-                case_result("build did not complete successfully", lanes, row, "fail")
+                finish("build did not complete successfully", "fail")
                 continue
         if not row["webc_sha256"]:
-            case_result(f"missing {package_path}; run with --build", lanes, row, "fail")
+            finish(f"missing {package_path}; run with --build", "fail")
             continue
         if package_env := config.get("package_env"):
             env[package_env] = str(package)
 
-        for lane, binary in lanes.items():
-            if lane == "edge" and config.get("edge_skip"):
-                row["lanes"][lane] = {"status": "skip", "duration_s": None, "reason": config["edge_skip"]}
-                continue
-            attempts = []
-            for attempt in range(1, args.retry_on_timeout + 2):
-                if sha256(package) != row["webc_sha256"]:
-                    attempts.append({"status": "fail", "duration_s": 0, "reason": "WebC changed before test"})
-                    break
-                test_env = {
-                    **env,
-                    "WASMER_BIN": binary,
-                    # The Edge node runs the v2 runtime, so fixtures take their v2 path.
-                    "WASIX_LANE": "v2" if lane == "edge" else lane,
-                    "WASMER_DIR": str(work / f"{lane}-{attempt}-state"),
-                    "WASMER_CACHE_DIR": str((args.cache_dir or output / "cache").resolve() / f"{lane}-cranelift"),
-                    "PORT": ports.allocate(),
-                }
-                if config.get("database_port"):
-                    test_env["DB_PORT"] = ports.allocate()
-                timeout = config.get("timeout", 180)
-                if lane == "edge":
-                    timeout = config.get("edge_timeout", timeout)
-                    test_env.update(
-                        SUITE_BACKEND="edge", EDGE_CASE=label, EDGE_ATTEMPT=str(attempt), EDGE_WORK=test_env["WASMER_DIR"],
-                        WASMER_V2=lanes.get("v2") or os.environ["WASMER_V2"],
+        edgejs = edgejs_quickjs(package)
+        for item in (row, *external()):
+            engine = item.get("edgejs_engine")
+            item["webc_sha256"] = row["webc_sha256"]
+            work = output / "logs" / item["fixture"].replace(":", "/")
+            for lane, binary in lanes.items():
+                if engine and lane != "edge":
+                    item["lanes"][lane] = {"status": "skip", "duration_s": None, "reason": EXTERNAL_SKIP}
+                    continue
+                if lane == "edge" and config.get("edge_skip"):
+                    item["lanes"][lane] = {"status": "skip", "duration_s": None, "reason": config["edge_skip"]}
+                    continue
+                if lane == "edge" and edgejs and not engine and "quickjs" not in args.edgejs_engines:
+                    item["lanes"][lane] = {"status": "skip", "duration_s": None, "reason": "quickjs not in --edgejs-engines"}
+                    continue
+                attempts = []
+                for attempt in range(1, args.retry_on_timeout + 2):
+                    if sha256(package) != row["webc_sha256"]:
+                        attempts.append({"status": "fail", "duration_s": 0, "reason": "WebC changed before test"})
+                        break
+                    test_env = {
+                        **env,
+                        "WASMER_BIN": binary,
+                        # The Edge node runs the v2 runtime, so fixtures take their v2 path.
+                        "WASIX_LANE": "v2" if lane == "edge" else lane,
+                        "WASMER_DIR": str(work / f"{lane}-{attempt}-state"),
+                        "WASMER_CACHE_DIR": str((args.cache_dir or output / "cache").resolve() / f"{lane}-cranelift"),
+                        "PORT": ports.allocate(),
+                    }
+                    if config.get("database_port"):
+                        test_env["DB_PORT"] = ports.allocate()
+                    timeout = config.get("timeout", 180)
+                    if lane == "edge":
+                        timeout = config.get("edge_timeout", timeout)
+                        test_env.update(
+                            SUITE_BACKEND="edge", EDGE_CASE=item["fixture"], EDGE_ATTEMPT=str(attempt),
+                            EDGE_WORK=test_env["WASMER_DIR"], WASMER_V2=lanes.get("v2") or os.environ["WASMER_V2"],
+                        )
+                        if engine:
+                            test_env["EDGE_EDGEJS_ENGINE"] = engine
+                    result = run_script(
+                        directory, "test.sh", script_args, test_env, timeout,
+                        work / f"{lane}-{attempt}.log", output,
                     )
-                result = run_script(
-                    directory, "test.sh", script_args, test_env, timeout,
-                    work / f"{lane}-{attempt}.log", output,
-                )
-                result["port"] = int(test_env["PORT"])
-                if lane == "edge" and not (Path(test_env["EDGE_WORK"]) / "edge-router.json").exists():
-                    # Every fixture serves over --publish, so a run that never reached Edge is a harness gap.
-                    result.update(status="fail", reason="no router was upserted; the server ran on the CLI, not Edge")
-                if "DB_PORT" in test_env and config.get("database_port"):
-                    result["database_port"] = int(test_env["DB_PORT"])
-                attempts.append(result)
-                if sha256(package) != row["webc_sha256"]:
-                    result.update(status="fail", reason="WebC changed during test")
-                if result["status"] != "timeout":
-                    break
-            row["lanes"][lane] = {
-                **attempts[-1],
-                "duration_s": round(sum(item["duration_s"] for item in attempts), 3),
-                "attempts": attempts,
-            }
-        print(f"{label} " + " ".join(f"{lane}={value['status']}" for lane, value in row["lanes"].items()), flush=True)
+                    result["port"] = int(test_env["PORT"])
+                    if lane == "edge" and not (Path(test_env["EDGE_WORK"]) / "edge-router.json").exists():
+                        # Every fixture serves over --publish, so a run that never reached Edge is a harness gap.
+                        result.update(status="fail", reason="no router was upserted; the server ran on the CLI, not Edge")
+                    if "DB_PORT" in test_env and config.get("database_port"):
+                        result["database_port"] = int(test_env["DB_PORT"])
+                    attempts.append(result)
+                    if sha256(package) != row["webc_sha256"]:
+                        result.update(status="fail", reason="WebC changed during test")
+                    if result["status"] != "timeout":
+                        break
+                item["lanes"][lane] = {
+                    **attempts[-1],
+                    "duration_s": round(sum(entry["duration_s"] for entry in attempts), 3),
+                    "attempts": attempts,
+                }
+            print(f"{item['fixture']} " + " ".join(f"{lane}={value['status']}" for lane, value in item["lanes"].items()), flush=True)
     return results
 
 

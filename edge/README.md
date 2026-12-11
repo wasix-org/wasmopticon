@@ -13,7 +13,7 @@ to Edge with the router's `Host`. These files were written by an AI agent
 | --- | --- |
 | `platform.yaml.in` | Single-node `--dev` config. Comments list each difference from Edge's `platform_config_local.yaml` |
 | `node.sh` | `start`/`stop`/`restart`/`status` of the node; writes `$EDGE_STATE/node.json` |
-| `stage.py` | Links every case's `package.webc` and offline-registry WebCs into `$EDGE_STATE/webc`, writes app.yaml-derived routers to `$EDGE_STATE/routers`, and `index.json` |
+| `stage.py` | Links every case's `package.webc` and offline-registry WebCs into `$EDGE_STATE/webc`, derives external-engine Edge.js packages into `$EDGE_STATE/derived`, writes app.yaml-derived routers to `$EDGE_STATE/routers`, and `index.json` |
 | `wasmer-edge` | The `WASMER_BIN` shim. Non-server runs pass through to `$WASMER_V2` |
 | `hostproxy.py` | HTTP/1.1 Host-rewriting proxy (keep-alive, chunked, raw after Upgrade, streamed responses) |
 | `smoke.py` | Stage 1: one `GET /` per staged router |
@@ -21,7 +21,7 @@ to Edge with the router's `Host`. These files were written by an AI agent
 ## Run
 
 ```sh
-export EDGE_BIN=/path/to/edge EDGE_STATE=$N/edge-state
+export EDGE_BIN=/path/to/edge EDGE_STATE=$N/edge-state WASMER_V2=/path/to/wasmer-v2
 python3 edge/stage.py --clean --registry-dir "$REGISTRY_DIR"   # after any rebuild
 edge/node.sh restart                                          # Edge reads WebCs only at startup
 ./wasix-suite.py --edge edge/wasmer-edge --v2 "$WASMER_V2" \
@@ -48,6 +48,39 @@ Mapping from `wasmer run` to the router:
   both sides see the same files.
 - On SIGTERM the proxy deletes the router. (A purge request would be served by a fresh instance.) The test's instance idles out after `reuse_last_instance_ttl_secs`.
 
+## Edge.js engines
+
+Every wasmopticon Edge.js fixture pins `edgejs_engine = "quickjs"`, so its
+package depends on `wasmer/edgejs-quickjs`. Anybuild's `external` engine
+(`wasmer/edgejs`, guest Node.js on the host's V8 through napi) is what
+deployed apps such as the dashboard use, so the lane runs both:
+
+- The case's own label is the QuickJS control row.
+- `<case>:external` is an extra row in the edge lane only, run with
+  `EDGE_EDGEJS_ENGINE=external`. Its v1 and v2 cells are skipped: the
+  external engine needs napi (`--experimental-napi` on v1, none on v2 yet).
+- `--edgejs-engines quickjs,external` (the default) selects the rows. A case
+  is Edge.js when its package manifest depends on `wasmer/edgejs-quickjs`.
+
+`stage.py` derives the external package as Anybuild would build it: it
+unpacks the QuickJS package, points the dependency and the command module at
+`wasmer/edgejs` (`main-args`, runner and `cwd` stay), drops the `atom`
+annotation that `wasmer package build` rejects, and rebuilds it with
+`$WASMER_V2` (or `--wasmer`) into `$EDGE_STATE/derived/<quickjs sha>.webc`.
+That takes up to ~300 MB of temporary space per package, one at a time,
+under `derived/`. The result is linked as
+`wasmopticon--<slug>-external@0.0.0-s<sha8>.webc`, and `index.json` maps the
+QuickJS package's SHA-256 to it under `external`. `--clean` removes the
+derived packages; without it a restage reuses them.
+
+With `EDGE_EDGEJS_ENGINE=external` the shim's router spawns that package
+instead, and fails with "restage needed" if it is not staged. One-shot
+pass-through runs keep the QuickJS package. The router name carries the
+`:external` of `EDGE_CASE`. `hostproxy.py` also echoes guest output of
+instances it learns from the node's spawn spans for the router's package, so
+the stderr of a guest that exits before answering reaches the server log.
+The offline registry must hold `wasmer/edgejs@0.2.5`.
+
 `wasix-suite.toml` keys for this lane: `edge_skip = "<reason>"` and
 `edge_timeout = <seconds>`.
 
@@ -73,6 +106,13 @@ Mapping from `wasmer run` to the router:
 - [V] static-website: the body hash `1711fc26…9141`, the 206 range response
   and `Content-Range: bytes 4096-8191/7087241` match `test.sh`, both through
   a fixture-dir router and through a router the shim upserted at runtime.
+- [V] External Edge.js engine (2026-12-03): the derived
+  `astro-ssr-edgejs` package returns 200 on `v2026-11-27_0_cca827a_dev1`
+  (pre edge#3076) and 500 `x-edge-request-outcome: workload_failure` on
+  `6c1b3958` and `v2026-12-02_1_688fa86_dev1`, with the guest exiting 1 on
+  `ERR_VM_MODULE_ALREADY_LINKED` at `ModuleJob.syncLink`. QuickJS returns
+  200 on all three. One node serves both engines, chosen per router. See
+  [`EXTERNAL-ENGINE.md`](EXTERNAL-ENGINE.md).
 - [S] WebC directories are read once at startup
   (`crates/edge/src/omni/builder.rs`), so restage means restart.
 

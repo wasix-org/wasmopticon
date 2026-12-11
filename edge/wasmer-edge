@@ -14,6 +14,8 @@ Environment:
   EDGE_CASE        suite case label (set by wasix-suite.py --edge)
   EDGE_HOST_ALIAS  address guests use for the host loopback (default 10.0.2.2)
   EDGE_ATTEMPT     attempt number, part of the router name
+  EDGE_EDGEJS_ENGINE  quickjs (default) or external: serve an Edge.js package
+                   through the external-engine package stage.py derived
   EDGE_WORK        per-attempt evidence dir (router JSON, shim log); falls
                    back to WASMER_DIR
 """
@@ -153,6 +155,14 @@ def main():
     package_id = index["webc"].get(package_sha)
     if not package_id:
         sys.exit(f"wasmer-edge: {package} (sha256 {package_sha}) is not staged; restage needed (edge/stage.py, node.sh restart)")
+    engine = os.environ.get("EDGE_EDGEJS_ENGINE") or "quickjs"
+    if engine == "external":
+        package_id = index.get("external", {}).get(package_sha)
+        if not package_id:
+            sys.exit(f"wasmer-edge: no external Edge.js package derived from {package} (sha256 {package_sha}); "
+                     "restage needed (edge/stage.py, node.sh restart)")
+    elif engine != "quickjs":
+        sys.exit(f"wasmer-edge: unknown EDGE_EDGEJS_ENGINE={engine}; use quickjs or external")
     for registry in flags.get("--include-webc", []):
         for webc in Path(registry).glob("*/*/*.webc"):
             if sha256(webc) not in index["webc"]:
@@ -213,7 +223,7 @@ def main():
     api_env = {**os.environ, **json.loads((state / "api.env.json").read_text())}
     started = time.time()
     upsert = subprocess.run([edge, "api", "confdb", "entity-upsert", str(router_path)], env=api_env, capture_output=True, text=True)
-    log({"event": "upsert", "router": name, "domain": domain, "package": package_id, "sha256": package_sha,
+    log({"event": "upsert", "router": name, "domain": domain, "package": package_id, "sha256": package_sha, "edgejs_engine": engine,
          "rewritten_env": rewritten, "code": upsert.returncode, "stderr": upsert.stderr[-2000:],
          "seconds": round(time.time() - started, 3)})
     if upsert.returncode != 0:
@@ -232,7 +242,7 @@ def main():
         # instance then idles out (reuse_last_instance_ttl_secs).
         "--events", str(work / "edge-shim.log"),
         "--on-exit", f"{edge} api confdb entity-delete wasmer.io/HttpRouter.v1alpha1:{name}",
-        "--tail-log", node["log"], "--tail-match", domain,
+        "--tail-log", node["log"], "--tail-match", domain, "--tail-workload", package_id.split("@")[0],
     ]
     log({"event": "exec_proxy", "argv": proxy})
     os.execve(sys.executable, proxy, api_env)

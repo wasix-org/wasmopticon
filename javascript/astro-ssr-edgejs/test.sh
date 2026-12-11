@@ -40,8 +40,31 @@ trap 'exit 143' TERM
 origin="http://127.0.0.1:$PORT"
 body="$run_dir/body"
 marker='<h1>Astro Node Example</h1>'
+headers="$run_dir/headers"
 started=$SECONDS
 deadline=$((SECONDS + 45))
+if [[ ${SUITE_BACKEND:-} == edge ]]; then
+  # On Edge the gateway answers the first request only once the app listens,
+  # so its first response must be 200. A guest that dies at startup (e.g.
+  # ERR_VM_MODULE_ALREADY_LINKED on the external engine) returns 500 at once.
+  while :; do
+    status=$(curl --noproxy '*' -sS --max-time 30 -o "$body" -D "$headers" -w '%{http_code}' "$origin/" 2>/dev/null) || status=000
+    [[ $status != 000 ]] && break
+    if ! kill -0 "$server_pid" 2>/dev/null || (( SECONDS >= deadline )); then
+      echo 'Astro failed readiness: no response from the Edge gateway' >&2
+      exit 1
+    fi
+    sleep 0.25
+  done
+  if [[ $status != 200 ]]; then
+    outcome=$(tr -d '\r' <"$headers" | awk -F': ' 'tolower($1) == "x-edge-request-outcome" { print $2 }')
+    echo "FAIL first Edge response: HTTP $status, x-edge-request-outcome: ${outcome:-none}" >&2
+    sleep 2  # let the shim echo the guest's stderr
+    grep -E 'ERR_[A-Z_]+|Error:|exit (code|status)' "$run_dir/server.log" | head -20 >&2 || true
+    exit 1
+  fi
+  echo "PASS first Edge response is HTTP 200 ($((SECONDS - started))s)"
+fi
 while :; do
   if curl --noproxy '*' -fsS --max-time 2 "$origin/" -o "$body" 2>/dev/null &&
      grep -Fq "$marker" "$body"; then
@@ -64,7 +87,6 @@ for probe in first-request second-request; do
 done
 echo 'PASS request-specific SSR and form markup'
 
-headers="$run_dir/headers"
 result=$(curl --noproxy '*' -fsS --max-time 5 -o "$body" -D "$headers" -w '%{content_type}' "$origin/echo")
 [[ $result == application/json* ]]
 jq -e '. == {message: "Rendered by Astro on Node."}' "$body" >/dev/null

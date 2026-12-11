@@ -8,6 +8,13 @@ the case's offline registries as <ns>--<name>@<version>.webc, and writes a
 .anybuild/wasmer/app.yaml. $STATE/index.json maps WebC SHA-256 to the package
 identity Edge will see; the wasmer-edge shim reads it.
 
+Every Edge.js case (a package that depends on wasmer/edgejs-quickjs) also gets
+an external-engine package derived into $STATE/derived/: the same package with
+the dependency and command module switched to wasmer/edgejs, as Anybuild's
+`edgejs_engine = "external"` builds it. It is linked as
+wasmopticon--<slug>-external@0.0.0-s<sha8>.webc, and index.json maps the
+QuickJS package's SHA-256 to it under "external".
+
 Edge reads the WebC directory only at startup, so restart the node after
 staging (edge/node.sh restart).
 """
@@ -18,7 +25,10 @@ import importlib.util
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from fnmatch import fnmatchcase
 from pathlib import Path
 
@@ -64,6 +74,39 @@ def registry_webcs(directory):
         yield namespace, name, path.stem, path
 
 
+def derive_external(package, sha, derived, wasmer):
+    """Rebuild a QuickJS Edge.js package for the external engine; return its path, or None if not Edge.js.
+
+    Unpacks the package, points the dependency and the command module at
+    wasmer/edgejs (main-args, runner and cwd stay), drops the `atom`
+    annotation that `wasmer package build` rejects, and rebuilds. The result
+    is kept per QuickJS SHA-256, so a restage without --clean reuses it.
+    """
+    out = derived / f"{sha}.webc"
+    if out.is_file():
+        return out
+    if not suite.edgejs_quickjs(package):
+        return None
+    if not wasmer:
+        raise SystemExit("deriving external Edge.js packages needs --wasmer or WASMER_V2")
+    # An unpacked package needs up to ~300 MB; derive one at a time next to the output.
+    with tempfile.TemporaryDirectory(dir=derived, prefix="unpack.") as tmp:
+        unpacked = Path(tmp) / "pkg"
+        subprocess.run([wasmer, "package", "unpack", str(package), "--out-dir", str(unpacked)], check=True, stdout=subprocess.DEVNULL)
+        manifest = unpacked / "wasmer.toml"
+        text = manifest.read_text()
+        if not re.search(r'^"wasmer/edgejs-quickjs" = ', text, re.M):
+            return None
+        text = re.sub(r'^"wasmer/edgejs-quickjs" = ', '"wasmer/edgejs" = ', text, flags=re.M)
+        text = re.sub(r'^module = "wasmer/edgejs-quickjs:', 'module = "wasmer/edgejs:', text, flags=re.M)
+        text = re.sub(r"^atom = .*\n", "", text, flags=re.M)
+        manifest.write_text(text)
+        partial = Path(tmp) / "external.webc"
+        subprocess.run([wasmer, "package", "build", str(manifest), "--out", str(partial)], check=True, stdout=subprocess.DEVNULL)
+        partial.replace(out)
+    return out
+
+
 def app_yaml(case_dir, package):
     for candidate in (package.parent.parent / "wasmer/app.yaml", case_dir / ".anybuild/wasmer/app.yaml"):
         if candidate.is_file():
@@ -99,19 +142,23 @@ def main():
     parser.add_argument("--state", type=Path, default=Path(os.environ.get("EDGE_STATE", "")) or None, required="EDGE_STATE" not in os.environ)
     parser.add_argument("--filter", action="append", default=[])
     parser.add_argument("--registry-dir", type=Path, default=os.environ.get("REGISTRY_DIR"), help="shared Edge.js offline registry")
-    parser.add_argument("--clean", action="store_true", help="remove previously staged links and routers first")
+    parser.add_argument("--clean", action="store_true", help="remove previously staged links, routers and derived packages first")
+    parser.add_argument("--wasmer", default=os.environ.get("WASMER_V2"), help="wasmer CLI that rebuilds external Edge.js packages [$WASMER_V2]")
     args = parser.parse_args()
 
     state = args.state.resolve()
-    webc_dir, routers_dir = state / "webc", state / "routers"
-    webc_dir.mkdir(parents=True, exist_ok=True)
-    routers_dir.mkdir(parents=True, exist_ok=True)
+    webc_dir, routers_dir, derived = state / "webc", state / "routers", state / "derived"
+    for directory in (webc_dir, routers_dir, derived):
+        directory.mkdir(parents=True, exist_ok=True)
     if args.clean:
         for item in [*webc_dir.glob("*.webc"), *routers_dir.glob("*.yaml")]:
             item.unlink()
+        shutil.rmtree(derived)
+        derived.mkdir()
 
     index_path = state / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() and not args.clean else {"webc": {}, "cases": {}}
+    index.setdefault("external", {})
     staged = {}  # file name -> sha256
     for link in webc_dir.glob("*.webc"):
         staged[link.name] = digest(link)
@@ -150,6 +197,11 @@ def main():
             sha = digest(package)
             case_slug = slug(label)
             _, identity = link(package, f"wasmopticon--{package_slug(name, package_path)}@0.0.0-s{sha[:8]}.webc")
+            external_id = None
+            if external := derive_external(package, sha, derived, args.wasmer):
+                external_sha = digest(external)
+                _, external_id = link(external, f"wasmopticon--{package_slug(name, package_path)}-external@0.0.0-s{external_sha[:8]}.webc")
+                index["external"][sha] = external_id
             app_path, app = app_yaml(case_dir, package)
             entity = router(case_slug, identity, app)
             (routers_dir / f"{case_slug}.yaml").write_text(yaml.safe_dump(entity, sort_keys=False))
@@ -158,6 +210,7 @@ def main():
                 "package": str(package),
                 "package_sha256": sha,
                 "package_id": identity,
+                "external_package_id": external_id,
                 "app_yaml": str(app_path) if app_path else None,
                 "app_env": {k: str(v) for k, v in (app.get("env") or {}).items()},
                 "app_extra": sorted(set(app) - {"kind", "package", "annotations", "env"}),
@@ -165,7 +218,7 @@ def main():
             }
             count += 1
     index_path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
-    print(f"staged {count} cases, {len(staged)} WebC links in {webc_dir}")
+    print(f"staged {count} cases ({len(index['external'])} with an external Edge.js package), {len(staged)} WebC links in {webc_dir}")
     if missing:
         print("missing package.webc (run wasix-suite.py --build): " + ", ".join(missing), file=sys.stderr)
     print("restart the node to load new WebCs: edge/node.sh restart")
