@@ -56,7 +56,7 @@ until timeout 5s sudo docker exec "$container" healthcheck.sh --connect --innodb
 done
 
 # The listen policy also checks the host client's ephemeral port on accept.
-network=("--net=ipv4:allow=$db_host:$db_port/out,ipv4:allow=*:$guest_port/in,ipv4:allow=$db_host:*/out")
+network=("--net=ipv4:allow=$db_host:$db_port/out,ipv4:allow=*:$guest_port/in,ipv4:allow=$db_host:*/out,ipv4:allow=127.0.0.1:$db_port/out")
 runtime=("$wasmer_bin" run "$package" --cranelift --offline --include-webc "$registry"
     "${network[@]}" --env PHP_INI_SCAN_DIR=/opt/assets --env PHPIX_PHP_THREADS=1
     --env APP_ENV=production --env APP_DEBUG=false --env "APP_URL=$url" --env LOG_CHANNEL=stderr

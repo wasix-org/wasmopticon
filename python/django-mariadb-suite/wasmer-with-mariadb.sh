@@ -15,7 +15,7 @@ for arg in "$@"; do
 done
 
 # Inbound accept checks the peer's ephemeral port against the outbound rules.
-network="ipv4:allow=$SUITE_DB_HOST:$DB_PORT/out,ipv4:allow=*:$PORT/in,ipv4:allow=$SUITE_DB_HOST:*/out"
+network="ipv4:allow=$SUITE_DB_HOST:$DB_PORT/out,ipv4:allow=*:$PORT/in,ipv4:allow=$SUITE_DB_HOST:*/out,ipv4:allow=127.0.0.1:$DB_PORT/out"
 exec "$SUITE_WASMER_BIN" "$command" "--net=$network" \
     --env "DB_HOST=$SUITE_DB_HOST" --env "DB_PORT=$DB_PORT" --env DB_NAME=django \
     --env DB_USERNAME=django --env DB_PASSWORD=fixture-db "${args[@]}"

@@ -16,4 +16,7 @@ export WASMER_BIN="$project/wasmer-with-database.sh"
 support="$project/../wasix-suite-support/test.sh"
 SUITE_SQLITE_MOUNT=volume "$support" "$project" python3 check.py write "$state/expected.json"
 python3 check.py host "$state/expected.json" "$state/todos.db"
-SUITE_SQLITE_MOUNT=mapdir "$support" "$project" python3 check.py verify "$state/expected.json"
+# --mapdir was removed from newer Wasmer CLIs; reuse --volume there.
+reopen=mapdir
+"$SUITE_WASMER_BIN" run --help 2>/dev/null | grep -q -- '--mapdir' || reopen=volume
+SUITE_SQLITE_MOUNT=$reopen "$support" "$project" python3 check.py verify "$state/expected.json"

@@ -67,7 +67,7 @@ if [[ $mode == outbound ]]; then
     upstream_port=$(jq -er '.http' "$run_dir/upstream.json")
     timeout_port=$(jq -er '.timeout' "$run_dir/upstream.json")
     # The inbound stream needs outbound permission for its loopback peer.
-    filter="--net=ipv4:allow=$upstream_host:*/out,ipv4:allow=*:$guest_port/in"
+    filter="--net=ipv4:allow=$upstream_host:*/out,ipv4:allow=127.0.0.1:*/out,ipv4:allow=*:$guest_port/in"
     if [[ $lane == v1 ]]; then
         network=("$filter")
     else

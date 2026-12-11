@@ -81,7 +81,7 @@ until timeout 5s docker exec "$container" healthcheck.sh --connect --innodb_init
 done
 
 # Accept checks the loopback client address and its ephemeral port as outbound.
-network=("--net=ipv4:allow=$db_host:$db_port/out,ipv4:allow=*:$guest_port/in,ipv4:allow=$db_host:*/out")
+network=("--net=ipv4:allow=$db_host:$db_port/out,ipv4:allow=*:$guest_port/in,ipv4:allow=$db_host:*/out,ipv4:allow=127.0.0.1:$db_port/out")
 runtime=("$wasmer_bin" run "$package" --cranelift --offline --include-webc "$registry"
     "${network[@]}" --volume "$content:/app/wp-content"
     --env "DB_HOST=$db_host" --env "DB_PORT=$db_port" --env DB_NAME=wordpress
