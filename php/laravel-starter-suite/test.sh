@@ -45,8 +45,12 @@ app_env=(
     --env APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     --env "APP_URL=$url" --env LOG_CHANNEL=stderr
     --env SESSION_DRIVER=cookie --env CACHE_STORE=file --env QUEUE_CONNECTION=sync
-    --env DB_CONNECTION=sqlite --env DB_DATABASE=/tmp/starter.sqlite
+    --env DB_CONNECTION=sqlite --env DB_DATABASE=/suite-db/starter.sqlite
 )
+# Keep the SQLite database on a mounted directory, not the instance's /tmp: on Edge
+# the mount becomes a shared volume, so rows survive instance rotation and scale-out.
+mkdir -p "$run_dir/db"
+app_env+=(--volume "$run_dir/db:/suite-db")
 timeout --kill-after=5s "${SERVER_TIMEOUT:-120}" \
     "$wasmer_bin" run "$package" --cranelift --offline --include-webc "$registry" \
     "${network[@]}" --entrypoint local --env PHP_INI_SCAN_DIR=/opt/assets \

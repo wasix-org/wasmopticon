@@ -49,7 +49,7 @@ MIN_FREE_GB = 10
 API_ENV = {"EDGE_NODEAPI_ENDPOINT": f"http://127.0.0.1:{BASE + 51}", "EDGE_NODEAPI_TOKEN": "local-insecure",
            "EDGE_NODEAPI_SERVER": "127.0.0.1"}
 PYENV = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": "/app:/opt/venv/lib/python3.13/site-packages"}
-VOLUME_ID = "0193a6f0-1c2d-7e3f-8a4b-5c6d7e8f9a0b"  # shared volume for fastapi-sqlalchemy state
+VOLUME_ID = "0193a6f0-1c2d-7e3f-8a4b-5c6d7e8f9a0b"  # shared volume for fastapi-sqlalchemy state (apps may set volume_id)
 
 
 def pkg(case):
@@ -74,7 +74,8 @@ APPS = {
                          "APP_DEBUG": "false", "APP_KEY": "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
                          "APP_URL": "http://127.0.0.1", "LOG_CHANNEL": "stderr", "SESSION_DRIVER": "cookie",
                          "CACHE_STORE": "file", "QUEUE_CONNECTION": "sync", "DB_CONNECTION": "sqlite",
-                         "DB_DATABASE": "/tmp/starter.sqlite"},
+                         "DB_DATABASE": "/suite-db/starter.sqlite"},
+                    volume="/suite-db", volume_id="0193a6f0-1c2d-7e3f-8a4b-5c6d7e8f9a0c",
                     command="local", args=["-S", "0.0.0.0:8080", "-t", "/app/public"], ready="/", yml="laravel-starter.yml",
                     v2_extra=["--include-webc", str(SUITE / "php/laravel-starter-suite/.anybuild/suite/registry"),
                               "--entrypoint", "local"]),
@@ -230,7 +231,7 @@ def router_entity(app):
     if spec.get("args"):
         caps["wasi"]["cli_args"] = spec["args"]
     if spec.get("volume"):
-        caps["fs"] = {"volumes": [{"name": "lr-data", "source": {"shared": {"id": VOLUME_ID}},
+        caps["fs"] = {"volumes": [{"name": "lr-data", "source": {"shared": {"id": spec.get("volume_id", VOLUME_ID)}},
                                    "mounts": [{"mount_path": spec["volume"]}]}]}
     handler = {"source": package_id, "capabilities": caps}
     if spec.get("command"):

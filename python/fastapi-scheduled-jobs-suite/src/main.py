@@ -19,8 +19,8 @@ def run_jobs(stop):
 @asynccontextmanager
 async def lifespan(_):
     with closing(sqlite3.connect(DB_PATH)) as db, db:
-        db.execute("CREATE TABLE ticks (id INTEGER PRIMARY KEY, at REAL NOT NULL)")
-        db.execute("CREATE TABLE lifecycle (stopped_at REAL NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS ticks (id INTEGER PRIMARY KEY, at REAL NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS lifecycle (stopped_at REAL NOT NULL)")
     stop = Event()
     worker = Thread(target=run_jobs, args=(stop,), name="interval-jobs", daemon=True)
     worker.start()
