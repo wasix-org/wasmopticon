@@ -1,0 +1,24 @@
+--- a/php/laravel-starter-suite/overlay/routes/suite.php	2026-12-02 04:22:07.823229675 +0000
++++ b/php/laravel-starter-suite/overlay/routes/suite.php	2026-12-02 04:22:07.833229545 +0000
+@@ -14,9 +14,18 @@
+ Route::post('/suite/form', function (Request $request) {
+     $data = $request->validate(['name' => 'required|string|max:80']);
+     $database = config('database.connections.sqlite.database');
+-    if (! is_file($database)) {
+-        touch($database);
+-        abort_unless(Artisan::call('migrate', ['--force' => true]) === 0, 500);
++    // Serialise the first-use migration: concurrent first POSTs on a fresh
++    // instance otherwise see the touched file and insert before the table exists.
++    $lock = fopen($database.'.lock', 'c');
++    flock($lock, LOCK_EX);
++    try {
++        if (! is_file($database) || filesize($database) === 0) {
++            touch($database);
++            abort_unless(Artisan::call('migrate', ['--force' => true]) === 0, 500);
++        }
++    } finally {
++        flock($lock, LOCK_UN);
++        fclose($lock);
+     }
+ 
+     $email = bin2hex(random_bytes(8)).'@suite.example';
