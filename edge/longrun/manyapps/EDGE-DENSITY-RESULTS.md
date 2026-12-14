@@ -47,7 +47,7 @@ A repeat using the published harness reproduced 342/344 healthy responses. At th
 
 ## Resident memory and cache checkpoint
 
-Virtual size is not a density measure here: the no-app Edge process had about **103 GiB VmSize** but only **102 MiB cgroup memory**, **228 MiB PSS**, and **98 MiB Private_Dirty**. The pinned runtime deliberately maps Wasm address space. The [checkpoint samples](results/2026-12-14/checkpoint.jsonl) distinguish virtual mappings, resident pages and cache state:
+Virtual size is not a density measure here: the no-app Edge process had about **103 GiB VmSize** but only **102 MiB cgroup memory**, **228 MiB PSS**, and **98 MiB Private_Dirty**. Large virtual mappings do not themselves establish resident cost. The [checkpoint samples](results/2026-12-14/checkpoint.jsonl) distinguish virtual mappings, resident pages and cache state:
 
 | Checkpoint | Live instances | Cgroup memory | anon / file / inactive_file | Private_Dirty | In-memory module cache |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -62,7 +62,7 @@ Virtual size is not a density measure here: the no-app Edge process had about **
 
 The local disk compiler cache stayed at six modules / 354.1 MiB throughout. The second identical SWS copy added resident cost without adding a cached module; the distinct Flask workload added two cached modules. In the high-density runs, `memory.stat file` was almost entirely `shmem` (for example 2,266 MiB at 52 Fastify instances), while `inactive_file` was small. The internal source of that shmem was not isolated.
 
-The `memory.reclaim` write requested 64 MiB and returned an I/O error, **after** cgroup memory fell from 393 to 188 MiB and Private_Dirty from 388 to 183 MiB; a second attempt changed little. This partial reclaim shows that a large part of the zero-instance resident state was reclaimable under pressure. No leak is claimed from VmSize, RSS, or the post-drain cgroup figure.
+The `memory.reclaim` write requested 64 MiB and returned an I/O error, **after** cgroup memory fell from 393 to 188 MiB and Private_Dirty from 388 to 183 MiB; a second attempt changed little. This is consistent with a large part of the zero-instance resident state being reclaimable under pressure, though the failed write does not quantify exactly which pages it reclaimed. No leak is claimed from VmSize, RSS, or the post-drain cgroup figure.
 
 In separate longer runs, zero-instance Node and PHP states were 803 and 1,626 MB respectively, and a node restart reset memory to 107 MB; see [drain/restart](results/2026-12-14/drain-restart.jsonl) and [PHP drain/purge](results/2026-12-14/php-drain-purge.jsonl). Those runs did not apply memory pressure.
 
