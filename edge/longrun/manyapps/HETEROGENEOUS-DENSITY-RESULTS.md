@@ -1,5 +1,7 @@
 # Edge density with distinct applications (2026-12-14 UTC)
 
+**Correction:** See the [open-loop identity-checked rerun and VMA reconciliation](DENSITY-CORRECTION.md) before using these memory and latency figures. The original samples remain available for comparison.
+
 ## Method and inputs
 
 This follow-up used the same Edge binary, 4 GiB no-swap systemd cap, CPUs 0–3, [3,500-thread configuration](results/2026-12-14/tuning/admission-3500.yaml.in), and loopback `GET /` health gate as the [per-app report](EDGE-DENSITY-RESULTS.md). It deployed **11 different WebCs**, one router and one live instance each: two static/Rust servers, three Python applications, three PHPix applications, and three external Edge.js applications. Each was built by its checked-in `build.sh` with Anybuild 0.33.3 and Wasmer 8.0.0-alpha.1; the [fixture manifest](results/2026-12-14/heterogeneous/fixture-manifest.json) records every deployed package SHA-256 and the exact binary and config hashes. The WebCs were staged with `edge/stage.py`, using the external Edge.js variant for all three JavaScript packages. [heterogeneous.py](heterogeneous.py) records the route, response preview, image inode, allocated blocks and full image SHA-256 after each warmup.

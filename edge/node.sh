@@ -60,14 +60,15 @@ PY
     # Run the node as a transient, memory-capped systemd service: a runaway node
     # is OOM-killed alone (not the host session), and the node outlives the
     # shell, session or unit that started it.
-    local unit=wasmopticon-edge-$base affinity=()
+    local unit=wasmopticon-edge-$base affinity=() malloc_env=()
     [[ -n ${EDGE_CPUS:-} ]] && affinity=(-p CPUAffinity="${EDGE_CPUS//,/ }")
+    [[ -n ${EDGE_MALLOC_CONF:-} ]] && malloc_env=(-E "_RJEM_MALLOC_CONF=$EDGE_MALLOC_CONF")
     sudo -n systemctl reset-failed "$unit" 2>/dev/null || true
     rm -f "$state/node.pid"
     sudo -n systemd-run -q --unit="$unit" --uid="$(id -u)" --gid="$(id -g)" \
         -p MemoryMax="${EDGE_MEMORY_MAX:-6G}" -p MemorySwapMax=0 "${affinity[@]}" \
         -p WorkingDirectory="$data" -p StandardOutput=append:"$log" -p StandardError=append:"$log" \
-        -E PATH="$PATH" -E HOME="$HOME" \
+        -E PATH="$PATH" -E HOME="$HOME" "${malloc_env[@]}" \
         -E RUST_LOG="${EDGE_RUST_LOG:-info,edge_runtime=debug,edge_gw=debug,edge_proxy=debug}" \
         "$EDGE_BIN" run --dev --data-dir "$data" -c "$state/platform.yaml" \
         --insecure-skip-auth --http-port "$http_port" --https-port $((base + 443)) \

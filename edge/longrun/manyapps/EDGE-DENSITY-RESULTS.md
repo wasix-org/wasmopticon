@@ -1,5 +1,7 @@
 # Edge density of four representative applications (2026-12-14 UTC)
 
+**Correction:** [Open-loop health reruns, full VMA parsing and PHPix drain tracing](DENSITY-CORRECTION.md) supersede this report's request-rate and anonymous-mapping attribution claims. The original measurements remain as raw historical observations.
+
 For distinct package identities rather than many copies of one package, see the [11-WebC heterogeneous follow-up](HETEROGENEOUS-DENSITY-RESULTS.md).
 
 ## What was measured

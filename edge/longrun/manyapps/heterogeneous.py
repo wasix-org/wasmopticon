@@ -128,18 +128,24 @@ def new_images(seen):
     return found
 
 
-def measured_phase(handle, label, names):
+def measured_phase(handle, label, names, labels, expected_hashes):
     time.sleep(8)
     rows = []
-    for _ in range(6):
-        start = time.monotonic()
-        checks = round_trip(names)
+    for round_row in density.open_loop_checks(names, check):
+        checks = round_row["checks"]
+        for response in checks:
+            case = labels[response["name"]]
+            identity = ("PHP code tester Sandbox Online" in response.get("body_preview", "")
+                        if case in ("php/php-starter-suite", "php/phpix-starter:workers-1")
+                        else response.get("body_sha256") == expected_hashes.get(response["name"]))
+            response["ok"] = response["ok"] and identity
         rows.extend(checks)
-        good = sorted(r["seconds"] for r in checks if r["ok"])
+        good = sorted(r["end_to_end_s"] for r in checks if r["ok"])
         write(handle, {"event": "health", "phase": label, "ok": sum(r["ok"] for r in checks),
+                       "round": round_row["round"], "submitted_s": round_row["submitted_s"],
+                       "max_client_queue_s": max(r["client_queue_s"] for r in checks),
                        "total": len(checks), "p95_s": good[min(len(good) - 1, int(0.95 * len(good)))] if good else None,
                        "bad": [r for r in checks if not r["ok"]][:5]})
-        time.sleep(max(0, 2 - (time.monotonic() - start)))
     write(handle, {"event": "sample", "phase": label, **density.sample(label)})
     return all(r["ok"] for r in rows)
 
@@ -149,6 +155,7 @@ def main():
         raise SystemExit("expected 4 GiB no-swap cgroup")
     names = []
     labels = {}
+    expected_hashes = {}
     seen = set()
     heartbeat_stop = threading.Event()
     heartbeat_rows = []
@@ -177,6 +184,7 @@ def main():
                 if warm["ok"]:
                     names.append(router)
                     labels[router] = label
+                    expected_hashes[router] = warm.get("body_sha256")
                 images = new_images(seen)
                 write(log, {"event": "warm", "class": cls, "case": label, "router": router,
                             "response": warm, "new_images": images})
@@ -193,7 +201,7 @@ def main():
                     "bad": [r for row in heartbeat_rows for r in row["checks"] if not r["ok"]][:5]})
         if len(names) != len(CASES):
             return
-        if not measured_phase(log, "unique", names):
+        if not measured_phase(log, "unique", names, labels, expected_hashes):
             write(log, {"event": "stop", "reason": "unique_health"})
             return
         for replicas in (2, 4):
@@ -205,12 +213,13 @@ def main():
                     if warm["ok"]:
                         names.append(router)
                         labels[router] = label
+                        expected_hashes[router] = warm.get("body_sha256")
                     write(log, {"event": "warm", "class": label.split('/')[0], "case": label,
                                 "router": router, "response": warm, "new_images": new_images(seen)})
                     if not warm["ok"]:
                         write(log, {"event": "stop", "reason": "replica_warm_failed", "router": router})
                         return
-            if not measured_phase(log, f"replicas_{replicas}", names):
+            if not measured_phase(log, f"replicas_{replicas}", names, labels, expected_hashes):
                 write(log, {"event": "stop", "reason": "replica_health", "replicas": replicas})
                 return
             if int((density.CG / "memory.current").read_text()) > 0.92 * CAP:

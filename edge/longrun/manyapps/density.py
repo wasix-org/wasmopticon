@@ -6,6 +6,7 @@ EDGE_STATE, EDGE_PORT_BASE, EDGE_CAP_BYTES, DENSITY_OUT and DENSITY_STEPS.
 """
 
 import concurrent.futures
+import hashlib
 import json
 import os
 import pathlib
@@ -70,6 +71,8 @@ def request(name):
                 "name": name,
                 "status": r.status,
                 "bytes": len(data),
+                "body_sha256": hashlib.sha256(data).hexdigest(),
+                "body_preview": data[:200].decode("utf-8", "replace"),
                 "seconds": round(time.monotonic() - t, 3),
                 "instance": r.headers.get("x-edge-instance-id"),
                 "ok": r.status == 200 and bool(data),
@@ -81,6 +84,39 @@ def request(name):
             "seconds": round(time.monotonic() - t, 3),
             "ok": False,
         }
+
+
+def open_loop_checks(names, check=request, rounds=6, spacing=2.0):
+    """Submit fixed-time rounds without waiting for earlier responses.
+
+    Queue delay is recorded so a saturated client cannot silently turn a
+    scheduled 0.5 request/s rate into a lower rate delivered to Edge.
+    """
+    origin = time.monotonic()
+    pending = []
+
+    def timed_check(name, submitted):
+        started = time.monotonic()
+        result = check(name)
+        queue_s = started - submitted
+        return {**result, "client_queue_s": round(queue_s, 6),
+                "end_to_end_s": round(queue_s + result["seconds"], 6)}
+
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=min(256, max(32, len(names) * 2))
+    ) as pool:
+        for number in range(rounds):
+            target = origin + number * spacing
+            time.sleep(max(0, target - time.monotonic()))
+            submitted = time.monotonic()
+            futures = [pool.submit(timed_check, name, submitted) for name in names]
+            pending.append((number, submitted - origin, futures))
+        rows = []
+        for number, submitted_s, futures in pending:
+            checks = [future.result() for future in futures]
+            rows.append({"round": number, "submitted_s": round(submitted_s, 6),
+                         "checks": checks})
+    return rows
 
 
 def sample(label):
@@ -142,6 +178,8 @@ def sample(label):
         "t": time.time(),
         "label": label,
         "memory_current": int((CG / "memory.current").read_text()),
+        "memory_peak": int((CG / "memory.peak").read_text()),
+        "memory_pressure": (CG / "memory.pressure").read_text().strip(),
         "anon": mem.get("anon"),
         "file": mem.get("file"),
         "shmem": mem.get("shmem"),
@@ -151,6 +189,7 @@ def sample(label):
         "slab": mem.get("slab"),
         "oom": ev.get("oom"),
         "oom_kill": ev.get("oom_kill"),
+        "memory_high_events": ev.get("high"),
         "cpu_usec": cpu.get("usage_usec"),
         "smaps_rollup_kb": ps,
         "process": status,
@@ -185,6 +224,7 @@ def upsert(name, source):
 def run(classes, tag):
     log = OUT / (tag + ".jsonl")
     names = []
+    expected_hashes = {}
     steps = [
         int(x) for x in os.environ.get("DENSITY_STEPS", "1,2,4,8,16,32").split(",")
     ]
@@ -224,18 +264,23 @@ def run(classes, tag):
                 responses = list(pool.map(request, new))
             names.extend(new)
             write({"event": "warm", "target_per_class": target, "responses": responses})
+            expected_hashes.update({r["name"]: r.get("body_sha256") for r in responses if r["ok"]})
             time.sleep(8)
-            end = time.monotonic() + 12
             health_rows = []
-            while time.monotonic() < end:
-                with concurrent.futures.ThreadPoolExecutor(
-                    max_workers=min(32, len(names))
-                ) as pool:
-                    checks = list(pool.map(request, names))
-                lat = sorted(r["seconds"] for r in checks if r["ok"])
+            for round_row in open_loop_checks(names):
+                checks = round_row["checks"]
+                for response in checks:
+                    identity = ("PHP code tester Sandbox Online" in response.get("body_preview", "")
+                                if response["name"].startswith("density-php-")
+                                else response.get("body_sha256") == expected_hashes.get(response["name"]))
+                    response["ok"] = response["ok"] and identity
+                lat = sorted(r["end_to_end_s"] for r in checks if r["ok"])
                 health = {
                     "event": "health",
                     "target_per_class": target,
+                    "round": round_row["round"],
+                    "submitted_s": round_row["submitted_s"],
+                    "max_client_queue_s": max(r["client_queue_s"] for r in checks),
                     "ok": sum(r["ok"] for r in checks),
                     "total": len(checks),
                     "p95_s": lat[min(len(lat) - 1, int(0.95 * len(lat)))]
@@ -245,7 +290,6 @@ def run(classes, tag):
                 }
                 health_rows.append(health)
                 write(health)
-                time.sleep(min(2, max(0, end - time.monotonic())))
             s = sample(f"{target}_per_class")
             write({"event": "sample", **s})
             if (

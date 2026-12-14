@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 
@@ -30,12 +31,14 @@ guest_memory_tails = collections.Counter()
 group = None
 image_end = None
 is_guest_tail = False
+header = re.compile(r"^([0-9a-f]+)-([0-9a-f]+) ([rwxps-]{4}) ([0-9a-f]+) ([0-9a-f]+:[0-9a-f]+) ([0-9]+)(?:\s+(.*))?$")
+vmas = []
 for line in (proc / "smaps").read_text().splitlines():
-    parts = line.split()
-    if len(parts) >= 5 and "-" in parts[0] and parts[1] in ("rw-p", "r--p", "r-xp", "---p", "rw-s"):
-        name = " ".join(parts[5:]) if len(parts) > 5 else "[anonymous]"
-        start, end = parts[0].split("-", 1)
-        is_guest_tail = image_end == start and name == "[anonymous]" and parts[1] == "rw-p"
+    match = header.match(line)
+    if match:
+        start, end, perms, offset, device, inode, path = match.groups()
+        name = path or "[anonymous]"
+        is_guest_tail = image_end == start and name == "[anonymous]" and perms == "rw-p"
         if is_guest_tail:
             guest_memory_tails["mappings"] += 1
         image_end = end if "memfd:wasixv2-image" in name else None
@@ -50,11 +53,14 @@ for line in (proc / "smaps").read_text().splitlines():
         else:
             group = "other-file"
         smaps[group]["mappings"] += 1
+        vmas.append({"start": start, "end": end, "perms": perms, "offset": offset,
+                     "device": device, "inode": inode, "path": name, "group": group})
     elif group and ":" in line:
         key, value = line.split(":", 1)
         if key in ("Size", "Rss", "Pss", "Pss_Anon", "Pss_File", "Pss_Shmem", "Private_Dirty", "Private_Clean", "Shared_Dirty", "Shared_Clean", "Anonymous", "Swap"):
             size = int(value.split()[0])
             smaps[group][key] += size
+            vmas[-1][key] = size
             if is_guest_tail:
                 guest_memory_tails[key] += size
 
@@ -99,6 +105,8 @@ print(json.dumps({
     "memory_stat": {k: v for k, v in fields(cg / "memory.stat").items() if k in ("anon", "file", "shmem", "inactive_file", "active_file", "file_mapped", "kernel_stack", "pagetables")},
     "smaps_rollup_kb": {k: v for k, v in fields(proc / "smaps_rollup").items() if k in ("Rss", "Pss", "Pss_Anon", "Pss_File", "Pss_Shmem", "Private_Dirty", "Anonymous")},
     "mapping_groups_kb": smaps,
+    "mapping_total_kb": {key: sum(group.get(key, 0) for group in smaps.values()) for key in ("Size", "Rss", "Pss", "Private_Dirty", "Anonymous")},
+    "vmas": vmas if os.environ.get("PROFILE_VMAS") == "1" else None,
     "guest_memory_tails_kb": guest_memory_tails,
     "memfds": fds,
     "image_hashes": image_hashes,
