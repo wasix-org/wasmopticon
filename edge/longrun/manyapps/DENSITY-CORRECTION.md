@@ -1,5 +1,7 @@
 # Edge density diagnostic correction (2026-12-14 UTC)
 
+**Allocator follow-up:** [Bounded PHPix allocation-stack probes and a zero-decay A/B](ALLOCATOR-TRACE.md) narrow retention after drain but do not identify a safe runtime fix.
+
 This corrects the [initial density report](EDGE-DENSITY-RESULTS.md) and [handoff](DENSITY-HANDOFF.md) following the [independent review](ASTRA-DENSITY-REVIEW.md). The measured artifact is the same Edge `v2026-12-13_3_09f7f25_dev1` binary (SHA-256 `3f80277a4b3a1ae277f9e75f889b1e1cee09f8ce67012fdcd64071c703663f92`), with [3,500 instance-thread config](results/2026-12-14/tuning/admission-3500.yaml.in), four CPUs, 4,294,967,296-byte cgroup `memory.max` and zero swap. The node retained its local disk compiler cache between fresh processes; node `memory.current` includes the Edge process and its cgroup charges. The client was outside the cgroup. The runs below are one fresh Edge process per row group, sequential phases within a process; they are diagnostic reruns, not three randomized trials or a maximum-capacity claim.
 
 ## Harness correction and validation
