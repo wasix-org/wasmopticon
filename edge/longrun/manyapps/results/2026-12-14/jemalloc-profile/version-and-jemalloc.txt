@@ -1,0 +1,246 @@
+edge-cli dev
+___ Begin jemalloc statistics ___
+Version: "5.3.1-0-g81034ce1f1373e37dc865038e1bc8eeecf559ce8"
+Build-time option settings
+  config.cache_oblivious: true
+  config.debug: false
+  config.fill: true
+  config.lazy_lock: false
+  config.malloc_conf: ""
+  config.opt_safety_checks: false
+  config.prof: true
+  config.prof_libgcc: true
+  config.prof_libunwind: false
+  config.prof_frameptr: false
+  config.stats: true
+  config.utrace: false
+  config.xmalloc: false
+System configuration
+  system.thp_mode: "madvise"
+Run-time option settings
+  Global variable malloc_conf: ""
+  Symbolic link malloc.conf: ""
+  Environment variable MALLOC_CONF: "stats_print:true,prof:true,prof_active:true,lg_prof_sample:18,prof_accum:false,prof_gdump:false,prof_final:false,lg_prof_interval:-1,prof_prefix:/tmp/edge-heap"
+  opt.abort: false
+  opt.abort_conf: false
+  opt.cache_oblivious: true
+  opt.confirm_conf: false
+  opt.experimental_hpa_start_huge_if_thp_always: true
+  opt.experimental_hpa_enforce_hugify: false
+  opt.retain: true
+  opt.dss: "secondary"
+  opt.narenas: 32
+  opt.percpu_arena: "disabled"
+  opt.oversize_threshold: 8388608
+  opt.hpa: false
+  opt.hpa_slab_max_alloc: 65536
+  opt.hpa_hugification_threshold: 1992294
+  opt.hpa_hugify_delay_ms: 10000
+  opt.hpa_hugify_sync: false
+  opt.hpa_min_purge_interval_ms: 5000
+  opt.experimental_hpa_max_purge_nhp: -1
+  opt.hpa_dirty_mult: "0.25"
+  opt.hpa_purge_threshold: 4096
+  opt.hpa_min_purge_delay_ms: 0
+  opt.hpa_hugify_style: "lazy"
+  opt.hpa_sec_nshards: 2
+  opt.hpa_sec_max_alloc: 32768
+  opt.hpa_sec_max_bytes: 262144
+  opt.hpa_sec_batch_fill_extra: 3
+  opt.huge_arena_pac_thp: false
+  opt.metadata_thp: "disabled"
+  opt.mutex_max_spin: 600
+  opt.background_thread: false (background_thread: false)
+  opt.dirty_decay_ms: 10000 (arenas.dirty_decay_ms: 10000)
+  opt.muzzy_decay_ms: 0 (arenas.muzzy_decay_ms: 0)
+  opt.lg_extent_max_active_fit: 6
+  opt.junk: "false"
+  opt.zero: false
+  opt.experimental_tcache_gc: true
+  opt.tcache: true
+  opt.tcache_max: 32768
+  opt.tcache_nslots_small_min: 20
+  opt.tcache_nslots_small_max: 200
+  opt.tcache_nslots_large: 20
+  opt.lg_tcache_nslots_mul: 1
+  opt.tcache_gc_incr_bytes: 65536
+  opt.tcache_gc_delay_bytes: 0
+  opt.lg_tcache_flush_small_div: 1
+  opt.lg_tcache_flush_large_div: 1
+  opt.debug_double_free_max_scan: 0
+  opt.thp: "default"
+  opt.prof: true
+  opt.prof_bt_max: 128
+  opt.prof_prefix: "/tmp/edge-heap"
+  opt.prof_active: true (prof.active: true)
+  opt.prof_thread_active_init: true (prof.thread_active_init: true)
+  opt.lg_prof_sample: 18 (prof.lg_sample: 18)
+  opt.prof_accum: false
+  opt.lg_prof_interval: -1
+  opt.prof_gdump: false
+  opt.prof_final: false
+  opt.prof_leak: false
+  opt.prof_leak_error: false
+  opt.stats_print: true
+  opt.stats_print_opts: ""
+  opt.stats_print: true
+  opt.stats_print_opts: ""
+  opt.stats_interval: -1
+  opt.stats_interval_opts: ""
+  opt.zero_realloc: "free"
+  opt.process_madvise_max_batch: 0
+  opt.disable_large_size_classes: true
+Profiling settings
+  prof.thread_active_init: true
+  prof.active: true
+  prof.gdump: false
+  prof.interval: 0
+  prof.lg_sample: 18
+Arenas: 33
+Quantum size: 16
+Page size: 4096
+Hugepage size: 2097152
+Maximum thread-cached size class: 32768
+Number of bin size classes: 36
+Number of thread-cache bin size classes: 41
+Number of large size classes: 196
+Allocated: 955824, active: 1196032, metadata: 2615408 (n_thp 0, edata 18432, rtree 786432), resident: 4698112, mapped: 8470528, retained: 2539520
+Count of realloc(non-null-ptr, 0) calls: 0
+Background threads: 0, num_runs: 0, run_interval: 0 ns
+                           n_lock_ops (#/sec)       n_waiting (#/sec)      n_spin_acq (#/sec)  n_owner_switch (#/sec)   total_wait_ns   (#/sec)     max_wait_ns  max_n_thds
+background_thread                   4       4               0       0               0       0               1       1               0         0               0           0
+max_per_bg_thd                      0       0               0       0               0       0               0       0               0         0               0           0
+ctl                                 2       2               0       0               0       0               1       1               0         0               0           0
+prof                               40      40               0       0               0       0               1       1               0         0               0           0
+prof_thds_data                      3       3               0       0               0       0               1       1               0         0               0           0
+prof_dump                           2       2               0       0               0       0               1       1               0         0               0           0
+prof_recent_alloc                   2       2               0       0               0       0               1       1               0         0               0           0
+prof_recent_dump                    2       2               0       0               0       0               1       1               0         0               0           0
+prof_stats                          2       2               0       0               0       0               1       1               0         0               0           0
+arenas[0]:
+name: "auto_0"
+assigned threads: 1
+uptime: 4999990
+dss allocation precedence: "secondary"
+decaying:  time       npages       sweeps     madvises       purged
+   dirty: 10000          240            0            0            0
+   muzzy:     0            0            0            0            0
+                            allocated         nmalloc   (#/sec)         ndalloc   (#/sec)       nrequests   (#/sec)           nfill   (#/sec)          nflush   (#/sec)
+small:                         779696            4650      4650            2990      2990            4504      4504             117       117              44        44
+large:                         176128               6         6               0         0              10        10               6         6               5         5
+total:                         955824            4656      4656            2990      2990            4514      4514             123       123              49        49
+                                     
+active:                       1196032
+mapped:                       8470528
+retained:                     2539520
+base:                         2515376
+internal:                      100032
+metadata_edata:                 18432
+metadata_rtree:                786432
+metadata_thp:                       0
+tcache_bytes:                  854488
+tcache_stashed_bytes:               0
+resident:                     4698112
+abandoned_vm:                       0
+extent_avail:                      32
+                           n_lock_ops (#/sec)       n_waiting (#/sec)      n_spin_acq (#/sec)  n_owner_switch (#/sec)   total_wait_ns   (#/sec)     max_wait_ns  max_n_thds
+large                               2       2               0       0               0       0               1       1               0         0               0           0
+extent_avail                      180     180               0       0               0       0               1       1               0         0               0           0
+extents_dirty                     228     228               0       0               0       0               1       1               0         0               0           0
+extents_muzzy                       2       2               0       0               0       0               1       1               0         0               0           0
+extents_retained                  141     141               0       0               0       0               1       1               0         0               0           0
+decay_dirty                         5       5               0       0               0       0               1       1               0         0               0           0
+decay_muzzy                         2       2               0       0               0       0               1       1               0         0               0           0
+base                              194     194               0       0               0       0               1       1               0         0               0           0
+tcache_list                         4       4               0       0               0       0               1       1               0         0               0           0
+hpa_shard                           0       0               0       0               0       0               0       0               0         0               0           0
+hpa_shard_grow                      0       0               0       0               0       0               0       0               0         0               0           0
+hpa_sec                             0       0               0       0               0       0               0       0               0         0               0           0
+bins:           size ind     allocated       nmalloc (#/sec)       ndalloc (#/sec)      nrequests   (#/sec)  nshards      curregs     curslabs  nonfull_slabs regs pgs   util       nfills (#/sec)     nflushes (#/sec)       nslabs     nreslabs (#/sec)      n_lock_ops (#/sec)       n_waiting (#/sec)      n_spin_acq (#/sec)  n_owner_switch (#/sec)   total_wait_ns   (#/sec)     max_wait_ns  max_n_thds
+                   8   0          1648           306     306           100     100            264       264        1          206            1              0  512   1  0.402            6       6            1       1            1            0       0              12      12               0       0               0       0               1       1               0         0               0           0
+                  16   1          2096          1331    1331          1200    1200           1323      1323        1          131            2              2  256   1  0.255           26      26           12      12            6            1       1              48      48               0       0               0       0               1       1               0         0               0           0
+                  32   2          4704           947     947           800     800            906       906        1          147            3              2  128   1  0.382           15      15            8       8            8            1       1              35      35               0       0               0       0               1       1               0         0               0           0
+                  48   3          5136           307     307           200     200            304       304        1          107            2              1  256   3  0.208            6       6            2       2            2            1       1              14      14               0       0               0       0               1       1               0         0               0           0
+                  64   4          8192           576     576           448     448            644       644        1          128            4              3   64   1  0.500            9       9            7       7            9            1       1              29      29               0       0               0       0               1       1               0         0               0           0
+                  80   5          4080            51      51             0       0             34        34        1           51            1              0  256   5  0.199            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                  96   6         17184           179     179             0       0            144       144        1          179            2              0  128   3  0.699            3       3            0       0            2            0       0               9       9               0       0               0       0               1       1               0         0               0           0
+                 112   7          5712            51      51             0       0             16        16        1           51            1              0  256   7  0.199            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                 128   8          4096            32      32             0       0             32        32        1           32            1              0   32   1      1            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                 160   9          8160            51      51             0       0             39        39        1           51            1              0  128   5  0.398            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                 192  10         12288            64      64             0       0             42        42        1           64            1              0   64   3      1            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                 224  11         11872            65      65            12      12             39        39        1           53            1              0  128   7  0.414            1       1            0       0            1            0       0              32      32               0       0               0       0               1       1               0         0               0           0
+                 256  12          8192            32      32             0       0             28        28        1           32            2              0   16   1      1            2       2            0       0            2            0       0               8       8               0       0               0       0               1       1               0         0               0           0
+                 320  13         20480            76      76            12      12             30        30        1           64            1              0   64   5      1            1       1            0       0            2            0       0              31      31               0       0               0       0               1       1               0         0               0           0
+                 384  14         24576           160     160            96      96            149       149        1           64            5              3   32   3  0.400            5       5            3       3            5            1       1              17      17               0       0               0       0               1       1               0         0               0           0
+                 448  15         28672            64      64             0       0             12        12        1           64            1              0   64   7      1            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                 512  16          7168            24      24            10      10             21        21        1           14            3              1    8   1  0.583            3       3            1       1            3            1       1              10      10               0       0               0       0               1       1               0         0               0           0
+                 640  17         40960            64      64             0       0             45        45        1           64            2              0   32   5      1            2       2            0       0            2            0       0               8       8               0       0               0       0               1       1               0         0               0           0
+                 768  18         24576            32      32             0       0             19        19        1           32            2              0   16   3      1            2       2            0       0            2            0       0               7       7               0       0               0       0               1       1               0         0               0           0
+                 896  19         28672            32      32             0       0              3         3        1           32            1              0   32   7      1            1       1            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                1024  20          8192             8       8             0       0              1         1        1            8            2              0    4   1      1            1       1            0       0            2            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                1280  21          1280             1       1             0       0              1         1        1            1            1              0   16   5  0.062            0       0            0       0            1            0       0               5       5               0       0               0       0               1       1               0         0               0           0
+                     ---
+                2048  24          4096             2       2             0       0              2         2        1            2            1              0    2   1      1            0       0            0       0            1            0       0               6       6               0       0               0       0               1       1               0         0               0           0
+                2560  25         40960            16      16             0       0            130       130        1           16            2              0    8   5      1            2       2            0       0            2            0       0               8       8               0       0               0       0               1       1               0         0               0           0
+                3072  26         43008            24      24            10      10             32        32        1           14            4              2    4   3  0.875            3       3            1       1            6            2       2              14      14               0       0               0       0               1       1               0         0               0           0
+                     ---
+                5120  29         81920            16      16             0       0            118       118        1           16            4              0    4   5      1            2       2            0       0            4            0       0              10      10               0       0               0       0               1       1               0         0               0           0
+                6144  30         73728            12      12             0       0             14        14        1           12            6              0    2   3      1            2       2            0       0            6            0       0              12      12               0       0               0       0               1       1               0         0               0           0
+                     ---
+               10240  33        184320           108     108            90      90            107       107        1           18           10              2    2   5  0.900           18      18            9       9           54            2       2              85      85               0       0               0       0               1       1               0         0               0           0
+               12288  34         73728             8       8             2       2              5         5        1            6            6              0    1   3      1            1       1            0       0            6            0       0              14      14               0       0               0       0               1       1               0         0               0           0
+                     ---
+large:          size ind    allocated      nmalloc (#/sec)      ndalloc (#/sec)    nrequests (#/sec)  curlextents
+                     ---
+               20480  37        81920            4       4            0       0            8       8            4
+                     ---
+               28672  39        28672            1       1            0       0            1       1            1
+                     ---
+               65536  44        65536            1       1            0       0            1       1            1
+                     ---
+extents:        size ind       ndirty        dirty       nmuzzy        muzzy    nretained     retained       ntotal        total
+                4096   0           12        49152            0            0            0            0           12        49152
+                8192   1            2        16384            0            0            0            0            2        16384
+               12288   2            2        24576            0            0            0            0            2        24576
+               16384   3            2        32768            0            0            0            0            2        32768
+               20480   4            1        20480            0            0            0            0            1        20480
+                     ---
+               40960   8            1        40960            0            0            0            0            1        40960
+                     ---
+               65536  11            9       552960            0            0            0            0            9       552960
+                     ---
+              131072  15            2       245760            0            0            0            0            2       245760
+                     ---
+             2621440  32            0            0            0            0            1      2539520            1      2539520
+                     ---
+Bytes in small extent cache: 0
+Total hits in small extent cache: 0
+Total misses in small extent cache: 0
+Dalloc calls without flush in small extent cache: 0
+Dalloc calls with flush in small extent cache: 0
+sec_fill calls that went over max_bytes: 0
+HPA shard stats:
+  Pageslabs: 0 (0 huge, 0 nonhuge)
+  Active pages: 0 (0 huge, 0 nonhuge)
+  Dirty pages: 0 (0 huge, 0 nonhuge)
+  Retained pages: 0
+  Purge passes: 0 (0 / sec)
+  Purges: 0 (0 / sec)
+  Hugeifies: 0 (0 / sec)
+  Hugify failures: 0 (0 / sec)
+  Dehugifies: 0 (0 / sec)
+
+  In full slabs:
+      npageslabs: 0 huge, 0 nonhuge
+      nactive: 0 huge, 0 nonhuge 
+      ndirty: 0 huge, 0 nonhuge 
+      nretained: 0 huge, 0 nonhuge 
+  In empty slabs:
+      npageslabs: 0 huge, 0 nonhuge
+      nactive: 0 huge, 0 nonhuge 
+      ndirty: 0 huge, 0 nonhuge 
+      nretained: 0 huge, 0 nonhuge 
+  In nonfull slabs:
+                size ind npageslabs_huge    nactive_huge     ndirty_huge  npageslabs_nonhuge     nactive_nonhuge      ndirty_nonhuge   nretained_nonhuge
+                     ---
+--- End jemalloc statistics ---

@@ -1,5 +1,7 @@
 # PHPix residual anon: bounded allocator trace (2026-12-14 UTC)
 
+**Follow-up:** A [single profiling-enabled Edge build and 0→1→4→drain heap differential](JEMALLOC-PROFILE.md) identifies a live Wasmer artifact/instance allocation path, while leaving its necessity and resident savings unproven.
+
 This follows the [corrected 0→1→4 mapping and drain run](DENSITY-CORRECTION.md). The question was whether its **64.6 MiB anon increase outside the identified guest linear-memory tails** across three added PHPix copies was live per-instance host state or freed pages retained by the allocator. The answer remains **unresolved**, with useful bounds below. There is no runtime source change or fix PR.
 
 The same Edge binary (SHA-256 `3f80277a4b3a1ae277f9e75f889b1e1cee09f8ce67012fdcd64071c703663f92`), [3,500-permit config](results/2026-12-14/tuning/admission-3500.yaml.in), CPUs 0–3, 4 GiB no-swap cgroup and PHPix WebC were used. Each row group had a fresh Edge process; the local disk compiler cache remained warm. Six `GET /` checks per copy were submitted on two-second absolute deadlines with response-identity checks. These are one-run diagnostics, not randomized capacity trials. The trace and zero-decay run used separate processes and are not byte-exact paired replicates.
