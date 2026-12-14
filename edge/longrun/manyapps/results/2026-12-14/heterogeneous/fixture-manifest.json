@@ -1,0 +1,99 @@
+{
+  "wasmopticon_fixture_source_commit": "ce7bbf6d7f2dc737b5fc22df76912b30ee304d5b",
+  "edge_source_commit": "09f7f25be0e1d3d484cf55a31c795389a385bc9c",
+  "edge_binary_sha256": "3f80277a4b3a1ae277f9e75f889b1e1cee09f8ce67012fdcd64071c703663f92",
+  "wasmer_v2_sha256": "62289e55b47c1e4a9c0a42a4d160ee59f21d9fec8310d054223a091ce07500a4",
+  "anybuild_version": "0.33.3",
+  "config_template": "edge/longrun/manyapps/results/2026-12-14/tuning/admission-3500.yaml.in",
+  "config_template_sha256": "62a0183a75326efcb687c11656e85ae0a1f74696611323b4d7571a1f630c4fdf",
+  "fixtures": [
+    {
+      "case": "static/static-web-server",
+      "class": "static",
+      "source": "wasmopticon/static-static-web-server@0.0.0-s1901246e",
+      "deployed_webc_sha256": "1901246e798b19fe1ca2c274b2e44e88c5cb50abeada3fcb064863894eb932e2",
+      "fixture_webc_sha256": "1901246e798b19fe1ca2c274b2e44e88c5cb50abeada3fcb064863894eb932e2",
+      "source_dir": "static/static-web-server"
+    },
+    {
+      "case": "static/static-website",
+      "class": "static",
+      "source": "wasmopticon/static-static-website@0.0.0-s33ce3340",
+      "deployed_webc_sha256": "33ce33401848ce2452f68295cb5c2aa2b40b96bb7756bbdab16718dd5c6896d9",
+      "fixture_webc_sha256": "33ce33401848ce2452f68295cb5c2aa2b40b96bb7756bbdab16718dd5c6896d9",
+      "source_dir": "static/static-website"
+    },
+    {
+      "case": "python/flask-starter-suite",
+      "class": "python",
+      "source": "wasmopticon/python-flask-starter-suite@0.0.0-sebf69bca",
+      "deployed_webc_sha256": "ebf69bca7e42481901104aa99ad35ebba244c4933c3a9cfc5a0b65b829b88a53",
+      "fixture_webc_sha256": "ebf69bca7e42481901104aa99ad35ebba244c4933c3a9cfc5a0b65b829b88a53",
+      "source_dir": "python/flask-starter-suite"
+    },
+    {
+      "case": "python/python-http-server-suite",
+      "class": "python",
+      "source": "wasmopticon/python-python-http-server-suite@0.0.0-s6675dc5d",
+      "deployed_webc_sha256": "6675dc5d5d7a7f687e48d168c0e6a018a3f29122d3f4560f55ecbc15a820dc50",
+      "fixture_webc_sha256": "6675dc5d5d7a7f687e48d168c0e6a018a3f29122d3f4560f55ecbc15a820dc50",
+      "source_dir": "python/python-http-server-suite"
+    },
+    {
+      "case": "python/fastapi-http-suite",
+      "class": "python",
+      "source": "wasmopticon/python-fastapi-http-suite@0.0.0-s81c7c732",
+      "deployed_webc_sha256": "81c7c73240fa4447e1565dd584d8b651ad0f62784514e1921e60810be02a18c1",
+      "fixture_webc_sha256": "81c7c73240fa4447e1565dd584d8b651ad0f62784514e1921e60810be02a18c1",
+      "source_dir": "python/fastapi-http-suite"
+    },
+    {
+      "case": "php/php-starter-suite",
+      "class": "php",
+      "source": "wasmopticon/php-php-starter-suite@0.0.0-s4ca28560",
+      "deployed_webc_sha256": "4ca285603fdeca8466b33cbf7a90eb0657ab2032c13a4853a3c37282ddfef892",
+      "fixture_webc_sha256": "4ca285603fdeca8466b33cbf7a90eb0657ab2032c13a4853a3c37282ddfef892",
+      "source_dir": "php/php-starter-suite"
+    },
+    {
+      "case": "php/phpix-starter:workers-1",
+      "class": "php",
+      "source": "wasmopticon/php-phpix-starter@0.0.0-s5be67e29",
+      "deployed_webc_sha256": "5be67e29b751c48f883258d70ea9ec6775e3f76b7ac62cf6c5934264e92ebb38",
+      "fixture_webc_sha256": "5be67e29b751c48f883258d70ea9ec6775e3f76b7ac62cf6c5934264e92ebb38",
+      "source_dir": "php/phpix-starter"
+    },
+    {
+      "case": "php/phpix-io-suite:upload",
+      "class": "php",
+      "source": "wasmopticon/php-phpix-io-suite@0.0.0-sb4e245f5",
+      "deployed_webc_sha256": "b4e245f563977b8278149f0f71232c01ae9e220164be815b7897f8aa6fe86fdd",
+      "fixture_webc_sha256": "b4e245f563977b8278149f0f71232c01ae9e220164be815b7897f8aa6fe86fdd",
+      "source_dir": "php/phpix-io-suite"
+    },
+    {
+      "case": "javascript/fastify-edgejs",
+      "class": "node",
+      "source": "wasmopticon/javascript-fastify-edgejs-external@0.0.0-s77d89426",
+      "deployed_webc_sha256": "77d894264333086490ccce6a9da73209a2b7854f63fba57644e91ec55472e0d2",
+      "fixture_webc_sha256": "4822feee46f880e5c0fba6d1f6baa194f5fef96a1bd3850926552aece888f6d8",
+      "source_dir": "javascript/fastify-edgejs"
+    },
+    {
+      "case": "javascript/node-http-edgejs",
+      "class": "node",
+      "source": "wasmopticon/javascript-node-http-edgejs-external@0.0.0-sf0e6f42c",
+      "deployed_webc_sha256": "f0e6f42c01e14af710a400551ec98c713038787684ff1d24608d761295a491bb",
+      "fixture_webc_sha256": "8dd249f2638996aa192254ead26e4816049485ae74bb8927074d8dd5d308b190",
+      "source_dir": "javascript/node-http-edgejs"
+    },
+    {
+      "case": "javascript/hono-edgejs",
+      "class": "node",
+      "source": "wasmopticon/javascript-hono-edgejs-external@0.0.0-sce661222",
+      "deployed_webc_sha256": "ce661222995e36fc9b8988e76cdc4c440b8b556e77d0cb6475474b036406f53f",
+      "fixture_webc_sha256": "5bf5be0dfabb2f33727e82fdecadac51b783eb566dc4a2c9e11d0a1b2a51e1e3",
+      "source_dir": "javascript/hono-edgejs"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Edge density of four representative applications (2026-12-14 UTC)
 
+For distinct package identities rather than many copies of one package, see the [11-WebC heterogeneous follow-up](HETEROGENEOUS-DENSITY-RESULTS.md).
+
 ## What was measured
 
 One `edge run --dev` node served copies of one application at a time, then a secondary mixed set. Each copy had a distinct `HttpRouter` domain but shared its class's WebC bytes. This measures live-instance density for repeated identical applications, not a population of hundreds of unique modules. The Docker comparator should use the **same checked-in source** and `GET /` route for each row below, while reporting its own packaging and memory accounting separately.
