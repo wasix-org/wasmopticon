@@ -1,0 +1,3 @@
+warning: The `--include-webc` option is deprecated: give the `.webc` file or the local registry directory to `--use`, which also adds a file's commands.
+[2m2026-12-14T17:28:59.086173Z[0m [32m INFO[0m [2mphpix[0m[2m:[0m listening [3maddr[0m[2m=[0m0.0.0.0:8080
+Program recieved termination signal: Terminated

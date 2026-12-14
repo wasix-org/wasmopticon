@@ -1,0 +1,72 @@
+--- baseline.yaml.in
++++ admission-3500.yaml.in
+@@ -80,7 +80,7 @@
+   runtime:
+     async_runtime_mode: instance_shared
+     instance_threads_min: 8
+-    instance_threads_max: 2048
++    instance_threads_max: 3500
+     instance_threads_rejection_enabled: true
+     default_thread_parallelism: 2
+     per_workload_max_thread_count: 64
+--- baseline.yaml.in
++++ parallelism-1.yaml.in
+@@ -82,7 +82,7 @@
+     instance_threads_min: 8
+     instance_threads_max: 2048
+     instance_threads_rejection_enabled: true
+-    default_thread_parallelism: 2
++    default_thread_parallelism: 1
+     per_workload_max_thread_count: 64
+     enable_panic_tainting: true
+     enable_instance_health_checks: true
+--- baseline.yaml.in
++++ dylink-64.yaml.in
+@@ -161,6 +161,7 @@
+   module_cache:
+     memory:
+       max_size: 5gb
++      dylink_max_size: 64MiB
+   compiler:
+     enable_elf_artifacts: true
+     engines:
+--- baseline.yaml.in
++++ cache-256.yaml.in
+@@ -160,7 +160,7 @@
+     registry_fallback: false
+   module_cache:
+     memory:
+-      max_size: 5gb
++      max_size: 256mb
+   compiler:
+     enable_elf_artifacts: true
+     engines:
+--- baseline.yaml.in
++++ lean.yaml.in
+@@ -79,13 +79,14 @@
+   enabled: true
+   runtime:
+     async_runtime_mode: instance_shared
+-    instance_threads_min: 8
+-    instance_threads_max: 2048
++    instance_threads_min: 4
++    instance_threads_max: 3500
+     instance_threads_rejection_enabled: true
+-    default_thread_parallelism: 2
++    default_thread_parallelism: 1
+     per_workload_max_thread_count: 64
+     enable_panic_tainting: true
+     enable_instance_health_checks: true
++    tokio_worker_threads: 2
+     tokio_worker_thread_priority: 50
+     cpu_load_1m_rejection_threshold:
+     cpu_usage_rejection_threshold:
+@@ -160,7 +161,7 @@
+     registry_fallback: false
+   module_cache:
+     memory:
+-      max_size: 5gb
++      max_size: 256mb
+   compiler:
+     enable_elf_artifacts: true
+     engines:

@@ -49,7 +49,7 @@ start() {
         openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$state/auth.key" 2>/dev/null
         openssl pkey -in "$state/auth.key" -pubout -out "$state/auth.pub"
     }
-    python3 - "$here/platform.yaml.in" "$state" "$data" >"$state/platform.yaml" <<'PY'
+    python3 - "${EDGE_CONFIG_TEMPLATE:-$here/platform.yaml.in}" "$state" "$data" >"$state/platform.yaml" <<'PY'
 import sys
 template, state, data = sys.argv[1:]
 key = "".join("      " + line for line in open(f"{state}/auth.pub"))

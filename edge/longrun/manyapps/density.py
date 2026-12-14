@@ -138,7 +138,7 @@ def sample(label):
     if isinstance(rows, dict):
         rows = rows.get("instances") or rows.get("items") or []
     cache = api("module", "stats", "--local")
-    return {
+    result = {
         "t": time.time(),
         "label": label,
         "memory_current": int((CG / "memory.current").read_text()),
@@ -157,6 +157,16 @@ def sample(label):
         "instances": len(rows),
         "module_cache_stats": cache,
     }
+    if os.environ.get("DENSITY_PROFILE") == "1":
+        result["profile"] = json.loads(
+            subprocess.check_output(
+                [sys.executable, str(pathlib.Path(__file__).with_name("profile.py")), label],
+                env=ENV,
+                text=True,
+                timeout=30,
+            )
+        )
+    return result
 
 
 def upsert(name, source):
