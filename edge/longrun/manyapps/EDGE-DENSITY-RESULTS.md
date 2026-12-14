@@ -24,6 +24,19 @@ The host had 8 AMD EPYC vCPUs and 15.6 GiB RAM. Edge was pinned to CPUs 0–3, `
 
 The CPU figure is the cgroup CPU-time delta divided by elapsed time between the last two samples; it includes warming and settling, so it is not a pure steady-state throughput number. The p95 is the largest of the six request-round p95 values, not the p95 pooled across all requests. Each count is a demonstrated healthy lower bound. Node, Python, and PHP runs stopped at the 92% guard, not at a failed request or OOM.
 
+### Matched-count container comparison
+
+The companion Docker run used the same checked-in app sources and `GET /` routes, a 4 GiB no-swap cap, and six checks per container at 0.5 request/s after settling. Its memory number includes container cgroups **plus Docker daemon RSS**, whereas Edge's number is its node cgroup `memory.current`; these are distinct accounting methods. Its native runtimes also differ from WASIX, especially native PHP's built-in server versus PHPix.
+
+| Application | Matched copies | Edge memory | Docker memory, including daemon RSS | Higher verified Docker count (planned ceiling) |
+| --- | ---: | ---: | ---: | ---: |
+| Static Web Server | 336 | 2,179 MiB | 3,233 MiB | 384 at 3,684 MiB |
+| Flask | 128 | 3,904 MiB | 2,855 MiB | 144 at 3,197 MiB |
+| Fastify | 52 | 3,876 MiB | 814 MiB | 256 at 3,607 MiB |
+| PHP source | 64 | 3,885 MiB | 679 MiB | 320 at 2,914 MiB |
+
+All matched-count container checks passed; the higher Docker counts are verified planned ceilings, not failure thresholds. At 336 SWS copies, Edge's measured memory is 1,054 MiB lower. The largest gaps in the other direction are Fastify (3,062 MiB) and PHP (3,206 MiB). For Fastify at 52 instances, Edge's `memory.stat` records **1,660,715,008 B anon**, **2,378,543,104 B file**, of which **2,376,138,752 B is shmem**; `inactive_file` is only **2,400,256 B**. For PHPix at 64 instances it records **3,016,454,144 B anon**, **1,015,930,880 B file**, of which **1,013,972,992 B is shmem**; `inactive_file` is **1,957,888 B**. These resident charges, rather than VmSize, drive the Edge memory gap. The benchmark does not identify which internal allocations create them, and it does not establish a leak. Different engines and server models prevent treating these figures as pure virtualization overhead.
+
 **Secondary mixed stress:** 18 copies of each class (72 total) passed 432/432 checks at 3,806 MiB cgroup memory, 2,616 MiB anon, 1,155 MiB shmem, Edge PSS 3,127 MiB, 470 threads, maximum round p95 28 ms, and 0.57 mean CPU cores in the final step. It stopped at the memory guard. This four-module mixture is not a representative distribution of deployed applications.
 
 Static was limited by admission before RAM. A fresh run passed 336/336 for all six health rounds at 2,284,457,984 bytes (53% of cap). At 344 requested routers, each round passed 342/344; the other two returned HTTP 503. A separate 384-router attempt stabilized at 343 live instances and 343/384 healthy requests. At 344 the cgroup used 2,366,226,432 bytes, with no OOM. The node log states `instance spawn rejected due to overload` and the response outcome was `Overloaded`.
