@@ -215,3 +215,9 @@ The binary-Wasm `prepare_for_compile(...).into_owned()` copy remains a
 separate source-level opportunity. Its four-command logical-size bound is
 110.8 MiB; there is no measured resident saving or density gain yet, and
 changing it needs owner-lifetime validation.
+
+A [read-only PHPix VM trace](VM-COUNT-TRACE.md) subsequently observed about
+seven live VMs per router and one shared compiled Artifact across 29
+instantiations at four routers. Its raw GDB events and cgroup samples are
+published with the trace; the per-router anon slope remains after this loader
+fix.

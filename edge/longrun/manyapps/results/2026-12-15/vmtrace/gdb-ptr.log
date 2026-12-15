@@ -1,0 +1,131 @@
+Breakpoint 1 at 0x58e36210c350
+Breakpoint 2 at 0x58e3621101f0
+Breakpoint 3 at 0x58e361d75460
+[Switching to Thread 0x772e621ff6c0 (LWP 95895)]
+ART_INSTANTIATE count=1 artifact_self=0x772e62ad1d10
+VM_NEW count=1 return_slot=0x772e621efe30
+[Switching to Thread 0x772e591ce6c0 (LWP 95897)]
+ART_INSTANTIATE count=2 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772e581cd6c0 (LWP 95898)]
+ART_INSTANTIATE count=3 artifact_self=0x772e62ad1d10
+VM_NEW count=2 return_slot=0x772e581c9b60
+[Switching to Thread 0x772e591ce6c0 (LWP 95897)]
+VM_NEW count=3 return_slot=0x772e591cab60
+[Switching to Thread 0x772e4fbff6c0 (LWP 95900)]
+ART_INSTANTIATE count=4 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772e571cc6c0 (LWP 95899)]
+ART_INSTANTIATE count=5 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772e4fbff6c0 (LWP 95900)]
+VM_NEW count=4 return_slot=0x772e4fbfbb60
+[Switching to Thread 0x772e571cc6c0 (LWP 95899)]
+VM_NEW count=5 return_slot=0x772e571c8b60
+[Switching to Thread 0x772e4ebfe6c0 (LWP 95901)]
+ART_INSTANTIATE count=6 artifact_self=0x772e62ad1d10
+VM_NEW count=6 return_slot=0x772e4ebfab60
+[Switching to Thread 0x772e4dbfd6c0 (LWP 95902)]
+ART_INSTANTIATE count=7 artifact_self=0x772e62ad1d10
+VM_NEW count=7 return_slot=0x772e4dbf9b60
+[Switching to Thread 0x772c3ddfd6c0 (LWP 95991)]
+ART_INSTANTIATE count=8 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772c17fff6c0 (LWP 95992)]
+ART_INSTANTIATE count=9 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772c16ffe6c0 (LWP 95993)]
+ART_INSTANTIATE count=10 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772c3ddfd6c0 (LWP 95991)]
+VM_NEW count=8 return_slot=0x772c3ddede30
+[Switching to Thread 0x772c16ffe6c0 (LWP 95993)]
+VM_NEW count=9 return_slot=0x772c16feee30
+[Switching to Thread 0x772c17fff6c0 (LWP 95992)]
+VM_NEW count=10 return_slot=0x772c17fefe30
+[Switching to Thread 0x772c15c7d6c0 (LWP 95994)]
+ART_INSTANTIATE count=11 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260f9ff6c0 (LWP 95995)]
+ART_INSTANTIATE count=12 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260d9fd6c0 (LWP 95997)]
+ART_INSTANTIATE count=13 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260b9fb6c0 (LWP 95999)]
+ART_INSTANTIATE count=14 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260e9fe6c0 (LWP 95996)]
+ART_INSTANTIATE count=15 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260c9fc6c0 (LWP 95998)]
+ART_INSTANTIATE count=16 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x7726089f86c0 (LWP 96002)]
+ART_INSTANTIATE count=17 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260d9fd6c0 (LWP 95997)]
+VM_NEW count=11 return_slot=0x77260d9f9b60
+[Switching to Thread 0x77260a9fa6c0 (LWP 96000)]
+ART_INSTANTIATE count=18 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x7726069f66c0 (LWP 96004)]
+ART_INSTANTIATE count=19 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772c15c7d6c0 (LWP 95994)]
+VM_NEW count=12 return_slot=0x772c15c79b60
+[Switching to Thread 0x7726099f96c0 (LWP 96001)]
+ART_INSTANTIATE count=20 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260b9fb6c0 (LWP 95999)]
+VM_NEW count=13 return_slot=0x77260b9f7b60
+[Switching to Thread 0x7726089f86c0 (LWP 96002)]
+VM_NEW count=14 return_slot=0x7726089f4b60
+[Switching to Thread 0x77260f9ff6c0 (LWP 95995)]
+VM_NEW count=15 return_slot=0x77260f9fbb60
+[Switching to Thread 0x77260a9fa6c0 (LWP 96000)]
+VM_NEW count=16 return_slot=0x77260a9f6b60
+[Switching to Thread 0x7726059f56c0 (LWP 96005)]
+ART_INSTANTIATE count=21 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x7726069f66c0 (LWP 96004)]
+VM_NEW count=17 return_slot=0x7726069f2b60
+[Switching to Thread 0x7726079f76c0 (LWP 96003)]
+ART_INSTANTIATE count=22 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x77260c9fc6c0 (LWP 95998)]
+VM_NEW count=18 return_slot=0x77260c9f8b60
+[Switching to Thread 0x77260e9fe6c0 (LWP 95996)]
+VM_NEW count=19 return_slot=0x77260e9fab60
+[Switching to Thread 0x7726059f56c0 (LWP 96005)]
+VM_NEW count=20 return_slot=0x7726059f1b60
+[Switching to Thread 0x7726099f96c0 (LWP 96001)]
+VM_NEW count=21 return_slot=0x7726099f5b60
+[Switching to Thread 0x7726079f76c0 (LWP 96003)]
+VM_NEW count=22 return_slot=0x7726079f3b60
+[Switching to Thread 0x772602f7d6c0 (LWP 96006)]
+ART_INSTANTIATE count=23 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772601f7c6c0 (LWP 96007)]
+ART_INSTANTIATE count=24 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772602f7d6c0 (LWP 96006)]
+VM_NEW count=23 return_slot=0x772602f79b60
+[Switching to Thread 0x772600f7b6c0 (LWP 96008)]
+ART_INSTANTIATE count=25 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x772601f7c6c0 (LWP 96007)]
+VM_NEW count=24 return_slot=0x772601f78b60
+[Switching to Thread 0x772600f7b6c0 (LWP 96008)]
+VM_NEW count=25 return_slot=0x772600f77b60
+[Switching to Thread 0x7725ff6776c0 (LWP 96009)]
+ART_INSTANTIATE count=26 artifact_self=0x772e62ad1d10
+[Switching to Thread 0x7725fe6766c0 (LWP 96010)]
+ART_INSTANTIATE count=27 artifact_self=0x772e62ad1d10
+VM_NEW count=26 return_slot=0x7725fe672b60
+[Switching to Thread 0x7725ff6776c0 (LWP 96009)]
+VM_NEW count=27 return_slot=0x7725ff673b60
+[Switching to Thread 0x7725fd1756c0 (LWP 96011)]
+ART_INSTANTIATE count=28 artifact_self=0x772e62ad1d10
+VM_NEW count=28 return_slot=0x7725fd171b60
+[Switching to Thread 0x7725fa5f06c0 (LWP 96470)]
+ART_INSTANTIATE count=29 artifact_self=0x772e62ad1d10
+VM_NEW count=29 return_slot=0x7725fa5ecb60
+[Switching to Thread 0x7725fd1756c0 (LWP 96011)]
+VM_DROP count=1 self=0x774851e65980
+[Switching to Thread 0x7725fa5f06c0 (LWP 96470)]
+VM_DROP count=2 self=0x77484ac72240
+[Switching to Thread 0x7725ff6776c0 (LWP 96009)]
+VM_DROP count=3 self=0x77484a9fd320
+[Switching to Thread 0x7725fe6766c0 (LWP 96010)]
+VM_DROP count=4 self=0x7748522e39c0
+[Switching to Thread 0x772e4dbfd6c0 (LWP 95902)]
+VM_DROP count=5 self=0x77484826d320
+
+Thread 1 "edge-file-backe" received signal SIGINT, Interrupt.
+[Switching to Thread 0x774856aa4980 (LWP 95747)]
+0x000077485652738d in syscall () from /lib/x86_64-linux-gnu/libc.so.6
+$1 = 29
+$2 = 5
+$3 = 29
+Detaching from program: /tmp/edge-owner-bin/edge-file-backed, process 95747
+[Inferior 1 (process 95747) detached]
