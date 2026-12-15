@@ -1,0 +1,82 @@
+[
+  {
+    "phase": "before",
+    "memory": {
+      "anon": 459223040,
+      "file": 1327104,
+      "shmem": 1212416
+    }
+  },
+  {
+    "phase": "static",
+    "response": {
+      "name": "density-static-100",
+      "status": 200,
+      "bytes": 374,
+      "body_sha256": "53f443c6ed60d81073b063b45331733f70a06602ff6b8ce18463070ac4801ce5",
+      "body_preview": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Field Guide</title>\n<link rel=\"stylesheet\" href=\"/assets/site.css\">\n",
+      "seconds": 0.027,
+      "instance": "1a0f0fdb-317d-4d80-b844-0b3369e2865f",
+      "ok": true
+    },
+    "memory": {
+      "anon": 291905536,
+      "file": 2547712,
+      "shmem": 2424832
+    }
+  },
+  {
+    "phase": "python",
+    "response": {
+      "name": "density-python-100",
+      "status": 200,
+      "bytes": 37,
+      "body_sha256": "0847652500c32f31a9a8fcfd6d340b7ebd1280f6a147a62f4d5629c2f7de2333",
+      "body_preview": "Hello, from Flask in Wasmer Edge \ud83d\ude80",
+      "seconds": 0.416,
+      "instance": "28a06a72-af3b-4f55-a116-a48277dc8e24",
+      "ok": true
+    },
+    "memory": {
+      "anon": 351698944,
+      "file": 7086080,
+      "shmem": 6950912
+    }
+  },
+  {
+    "phase": "node",
+    "response": {
+      "name": "density-node-100",
+      "status": 200,
+      "bytes": 33,
+      "body_sha256": "fad625fb46bc1937bcb82f82be7445e6e56772004eeb16adeb51afe3579a4402",
+      "body_preview": "Hello from Fastify on Wasmer Edge",
+      "seconds": 0.298,
+      "instance": "2701ee26-4bcc-4234-9268-f59e6f7173d7",
+      "ok": true
+    },
+    "memory": {
+      "anon": 540028928,
+      "file": 52789248,
+      "shmem": 52645888
+    }
+  },
+  {
+    "phase": "php",
+    "response": {
+      "name": "density-php-100",
+      "status": 200,
+      "bytes": 136,
+      "body_sha256": "74cb14fdde80d05525f9a0db5b5388628ae4bb7a447dfa6a377e95a9f4b1c8e8",
+      "body_preview": "1\t=>\tPHP code tester Sandbox Online (v4)\nemoji\t=>\t\ud83d\ude00 \ud83d\ude03 \ud83d\ude04 \ud83d\ude01 \ud83d\ude06\n2\t=>\t5\n5\t=>\t89009\nRandom number\t=>\t236\nPHP Version\t=>\t8.4.27\n",
+      "seconds": 0.062,
+      "instance": "c55afe33-670d-4a94-90a0-cd7368e50600",
+      "ok": true
+    },
+    "memory": {
+      "anon": 629809152,
+      "file": 68644864,
+      "shmem": 68489216
+    }
+  }
+]

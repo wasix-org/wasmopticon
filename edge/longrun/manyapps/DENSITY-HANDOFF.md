@@ -18,6 +18,12 @@ for the tested four-CPU fixture; earlier baseline rows below retain their
 original unset configuration. The historical decision-status section below
 predates these follow-ups.
 
+A [read-only prepared-cache follow-up](PREPARED-CACHE-READONLY.md) measured
+110.80 MiB of command-Wasm payload across the four runtime atoms and a
+106.27 MiB anon drop after a memory-only cache purge. It also records
+1→4→16 same-app ramps, WebC file mappings and SHA-256 timing. No command-Wasm
+ownership change has been implemented pending design agreement.
+
 ## Scope, inputs and protocol
 
 The [per-app report](EDGE-DENSITY-RESULTS.md), [heterogeneous report](HETEROGENEOUS-DENSITY-RESULTS.md), [harness](density.py), [profile helper](profile.py) and [raw results](results/2026-12-14/) are on [wasmopticon PR #6](https://github.com/wasix-org/wasmopticon/pull/6). Fixture source is wasmopticon commit `ce7bbf6d7f2dc737b5fc22df76912b30ee304d5b`; published benchmark commits are [`9aaadd5`](https://github.com/wasix-org/wasmopticon/commit/9aaadd521afc36fa70e763de78d2816988b87500) and [`380cf29`](https://github.com/wasix-org/wasmopticon/commit/380cf29). The Edge release is `v2026-12-13_3_09f7f25_dev1`, source commit [`09f7f25`](https://github.com/wasmerio/edge/tree/09f7f25be0e1d3d484cf55a31c795389a385bc9c), executable SHA-256 `3f80277a4b3a1ae277f9e75f889b1e1cee09f8ce67012fdcd64071c703663f92`, with wasmer-next pinned to [`9bfdc04`](https://github.com/wasmerio/wasmer-next/tree/9bfdc04cc6f23c48e142ccb90386a449e6b5da11). WebCs used Wasmer 8.0.0-alpha.1 (SHA-256 `62289e55b47c1e4a9c0a42a4d160ee59f21d9fec8310d054223a091ce07500a4`) and Anybuild 0.33.3. Exact WebC hashes are in the [per-app provenance](EDGE-DENSITY-RESULTS.md#provenance-and-reproduction) and [11-package manifest](results/2026-12-14/heterogeneous/fixture-manifest.json).
