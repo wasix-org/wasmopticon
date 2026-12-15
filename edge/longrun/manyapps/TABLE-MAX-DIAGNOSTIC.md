@@ -40,7 +40,9 @@ At four routers the diagnostic saved **20.5 MiB anon** and 20.6 MiB total
 cgroup charge, while shmem stayed 60.4 MiB. The one-to-four anon slope fell
 from 115.9 to 96.2 MiB over three added routers, or 6.6 MiB per router.
 Seven VMs times Astra's 0.792 MiB inline-table estimate is 5.5 MiB/router,
-consistent in scale but not an allocation-level proof. The two processes had
+consistent in scale but not an allocation-level proof. The smaps profiler grouped the four guest linear-memory tails at 70.8 MiB
+original and 71.2 MiB mutated, a 0.4 MiB difference; most of the 20.5 MiB
+anon delta sits outside those identified guest tails. The two processes had
 80 threads at four routers. Last-round p95 was 3.4 ms original and 3.8 ms
 mutated over four requests; this short low-rate probe does not establish a
 performance result.
