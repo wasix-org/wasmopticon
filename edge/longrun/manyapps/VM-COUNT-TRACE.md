@@ -50,3 +50,8 @@ ordinary-table path and test the fixed-table inline allocation contribution.
 It would change guest table-growth semantics; it must remain a diagnostic
 fixture and cannot justify a production fix by itself. The command Wasm
 atom's sole table section has `funcref`, minimum 20,759 and maximum 20,759.
+
+A [bounded table-max diagnostic](TABLE-MAX-DIAGNOSTIC.md) subsequently
+isolated about 20.5 MiB anon at four PHPix routers by changing the guest
+`funcref` table maximum from 20,759 to 20,760. This altered guest semantics
+and remains diagnostic evidence only.
