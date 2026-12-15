@@ -1,0 +1,4 @@
+{"path": ".bench-results/hetero/unpacked/edgejs/edge", "bytes": 56106344, "sha256": "97248a38f8690cb072a26b7bad320cd6230859a0db3340ef466aa6076188626a", "exports": 3058, "asyncify_exports": []}
+{"path": ".bench-results/hetero/unpacked/phpix/phpix", "bytes": 37237109, "sha256": "ae01ddb1b8a3d740f4813359ec0e44ab63421c57179d17ac5498cbcfbd7dc44a", "exports": 19, "asyncify_exports": []}
+{"path": ".bench-results/hetero/unpacked/python/python", "bytes": 18086812, "sha256": "3fc48792e8f667333a6397fd9ce6961a5a76cd69160c5af6af074a32c0baf3f4", "exports": 19551, "asyncify_exports": []}
+{"path": ".bench-results/hetero/unpacked/sws/opt_static_runtime_webserver.wasm", "bytes": 4753463, "sha256": "82f2a4e4bdfa225121e4dddf8c09b218fa761802a26465568e7b0ac045e3dbf4", "exports": 13, "asyncify_exports": []}

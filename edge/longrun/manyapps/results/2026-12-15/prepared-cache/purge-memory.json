@@ -1,0 +1,50 @@
+[
+  {
+    "tag": "before",
+    "time": 1797298590.0951092,
+    "memory_current": 636473344,
+    "anon": 561811456,
+    "file": 67387392,
+    "shmem": 67276800,
+    "inactive_file": 110592,
+    "smaps_rss_kb": 958684,
+    "smaps_pss_kb": 944247,
+    "private_dirty_kb": 560380
+  },
+  {
+    "tag": "after_1",
+    "time": 1797298591.1593487,
+    "memory_current": 525553664,
+    "anon": 450383872,
+    "file": 67387392,
+    "shmem": 67276800,
+    "inactive_file": 110592,
+    "smaps_rss_kb": 849868,
+    "smaps_pss_kb": 835431,
+    "private_dirty_kb": 451564
+  },
+  {
+    "tag": "after_5",
+    "time": 1797298595.1670206,
+    "memory_current": 525991936,
+    "anon": 450822144,
+    "file": 67387392,
+    "shmem": 67276800,
+    "inactive_file": 110592,
+    "smaps_rss_kb": 850296,
+    "smaps_pss_kb": 835859,
+    "private_dirty_kb": 451992
+  },
+  {
+    "tag": "after_20",
+    "time": 1797298610.1744027,
+    "memory_current": 523993088,
+    "anon": 450023424,
+    "file": 67387392,
+    "shmem": 67276800,
+    "inactive_file": 110592,
+    "smaps_rss_kb": 849516,
+    "smaps_pss_kb": 835079,
+    "private_dirty_kb": 451212
+  }
+]

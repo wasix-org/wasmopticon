@@ -1,0 +1,72 @@
+delta MiB 18.754
+0x5dd2eb1c1df0 <core::mem::manually_drop::ManuallyDrop<core::result::Result<*const wasmer_vm::trap::traphandlers::EntryJob, corosensei::unwind::ForcedUnwind>>>::new /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/mem/manually_drop.rs:181
+0x5dd2eae2addc <wasmer_compiler::engine::artifact::Artifact>::new /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/compiler/src/engine/artifact.rs:180
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f58760 <wasmer_engine::entities::engine::Engine as core::clone::Clone>::clone /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/engine/src/entities/engine/mod.rs:25
+0x5dd2e5ff8f51 <alloc::sync::Arc<dyn hyper::rt::timer::Timer + core::marker::Send + core::marker::Sync> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/sync.rs:2986
+0x5dd2e61a7b26 <wasix_exec::process::Spawner<wlk_syscalls::generated::Layered<wlk_kernel::entry::SyscallEntry<wlk_trace::Trace>, wlk_kernel::Kernel>> as wasix_exec::process::Spawn>::spawn /tmp/edge-density-cargo-home/git/checkouts/wasmer-next-1f8fadd1fc0b6cd9/9bfdc04/lib/wasix/exec/src/process.rs:686
+delta MiB 12.289
+0x5dd2eb1dc94a <wasmer_vm::table::VMTable>::copy_within /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/iter/range.rs:?
+0x5dd2eae2a778 <wasmer_compiler::engine::artifact::Artifact>::new /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/compiler/src/engine/artifact.rs:164
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f58760 <wasmer_engine::entities::engine::Engine as core::clone::Clone>::clone /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/engine/src/entities/engine/mod.rs:25
+0x5dd2e5ff8f51 <alloc::sync::Arc<dyn hyper::rt::timer::Timer + core::marker::Send + core::marker::Sync> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/sync.rs:2986
+0x5dd2e61a7b26 <wasix_exec::process::Spawner<wlk_syscalls::generated::Layered<wlk_kernel::entry::SyscallEntry<wlk_trace::Trace>, wlk_kernel::Kernel>> as wasix_exec::process::Spawn>::spawn /tmp/edge-density-cargo-home/git/checkouts/wasmer-next-1f8fadd1fc0b6cd9/9bfdc04/lib/wasix/exec/src/process.rs:686
+delta MiB 3.751
+0x5dd2eb1c1df0 <core::mem::manually_drop::ManuallyDrop<core::result::Result<*const wasmer_vm::trap::traphandlers::EntryJob, corosensei::unwind::ForcedUnwind>>>::new /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/mem/manually_drop.rs:181
+0x5dd2eae2addc <wasmer_compiler::engine::artifact::Artifact>::new /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/compiler/src/engine/artifact.rs:180
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f20c09 core::ptr::drop_glue::<(wlk_kernel::process::Binary, wlk_kernel::process::ExecHandover)> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848
+0x5dd2e5fbe4fc <alloc::sync::Arc<wasmer_engine::entities::exports::Exports> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/sync.rs:2986
+0x5dd2e6184f0f wasix_exec::process::finish::<wlk_syscalls::generated::Layered<wlk_kernel::entry::SyscallEntry<wlk_trace::Trace>, wlk_kernel::Kernel>>::{closure#0} /tmp/edge-density-cargo-home/git/checkouts/wasmer-next-1f8fadd1fc0b6cd9/9bfdc04/lib/wasix/exec/src/process.rs:1229
+delta MiB 2.461
+0x5dd2eaf49a23 <libwild::output_section_id::OrderEvent as core::clone::Clone>::clone /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/libwild-0.11.0/src/output_section_id.rs:642
+0x5dd2eae2ace7 <alloc::raw_vec::RawVec<wasmer_types::initializers::DataInitializer> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/raw_vec/mod.rs:443
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f58760 <wasmer_engine::entities::engine::Engine as core::clone::Clone>::clone /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/engine/src/entities/engine/mod.rs:25
+0x5dd2e5ff8f51 <alloc::sync::Arc<dyn hyper::rt::timer::Timer + core::marker::Send + core::marker::Sync> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/sync.rs:2986
+0x5dd2e61a7b26 <wasix_exec::process::Spawner<wlk_syscalls::generated::Layered<wlk_kernel::entry::SyscallEntry<wlk_trace::Trace>, wlk_kernel::Kernel>> as wasix_exec::process::Spawn>::spawn /tmp/edge-density-cargo-home/git/checkouts/wasmer-next-1f8fadd1fc0b6cd9/9bfdc04/lib/wasix/exec/src/process.rs:686
+delta MiB 1.889
+0x5dd2eb1dc7d9 <wasmer_vm::trap::trap::Trap>::lib /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/vm/src/trap/trap.rs:87
+0x5dd2eb1dbd1c <core::option::Option<wasmer_vm::trap::traphandlers::lazy_per_thread_init::Tls>>::unwrap_or_else::<wasmer_vm::trap::traphandlers::lazy_per_thread_init::TLS::__rust_std_internal_init_fn> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/option.rs:1066
+0x5dd2e682129b <alloc::boxed::Box<<wlk_kernel::process::NoMemory as wlk_syscalls::memory::UserMemory>::zero_pages::{closure#0}>>::new /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/boxed.rs:305
+0x5dd2eae2a948 <wasmer_compiler::engine::artifact::Artifact>::new /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/compiler/src/engine/artifact.rs:171
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f58760 <wasmer_engine::entities::engine::Engine as core::clone::Clone>::clone /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/engine/src/entities/engine/mod.rs:25
+delta MiB 1.756
+0x5dd2eb1dc94a <wasmer_vm::table::VMTable>::copy_within /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/iter/range.rs:?
+0x5dd2eae2a778 <wasmer_compiler::engine::artifact::Artifact>::new /tmp/edge-density-cargo-home/git/checkouts/wasmer-runtime-6022f1f4f3542c36/c667b56/lib/compiler/src/engine/artifact.rs:164
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f20c09 core::ptr::drop_glue::<(wlk_kernel::process::Binary, wlk_kernel::process::ExecHandover)> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848
+0x5dd2e5fbe4fc <alloc::sync::Arc<wasmer_engine::entities::exports::Exports> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/sync.rs:2986
+0x5dd2e6184f0f wasix_exec::process::finish::<wlk_syscalls::generated::Layered<wlk_kernel::entry::SyscallEntry<wlk_trace::Trace>, wlk_kernel::Kernel>>::{closure#0} /tmp/edge-density-cargo-home/git/checkouts/wasmer-next-1f8fadd1fc0b6cd9/9bfdc04/lib/wasix/exec/src/process.rs:1229
+delta MiB 0.246
+0x5dd2eaf49a23 <libwild::output_section_id::OrderEvent as core::clone::Clone>::clone /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/libwild-0.11.0/src/output_section_id.rs:642
+0x5dd2eae2ace7 <alloc::raw_vec::RawVec<wasmer_types::initializers::DataInitializer> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/raw_vec/mod.rs:443
+0x5dd2e610b5e5 <hashbrown::raw::RawTableInner>::set_ctrl /cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1/src/raw.rs:2594
+0x5dd2e6139b72 <futures_channel::mpsc::Receiver<core::io::cursor::Cursor<alloc::boxed::Box<[u8]>>>>::close /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/mpsc/mod.rs:?
+0x5dd2e5e328b7 <flate2::gz::GzHeaderParser>::parse::<bytes::buf::reader::Reader<bytes::bytes::Bytes>> /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flate2-1.1.9/src/gz/mod.rs:120
+0x5dd2e5f20c09 core::ptr::drop_glue::<(wlk_kernel::process::Binary, wlk_kernel::process::ExecHandover)> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848
+0x5dd2e5fbe4fc <alloc::sync::Arc<wasmer_engine::entities::exports::Exports> as core::ops::drop::Drop>::drop /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/sync.rs:2986
+0x5dd2e6184f0f wasix_exec::process::finish::<wlk_syscalls::generated::Layered<wlk_kernel::entry::SyscallEntry<wlk_trace::Trace>, wlk_kernel::Kernel>>::{closure#0} /tmp/edge-density-cargo-home/git/checkouts/wasmer-next-1f8fadd1fc0b6cd9/9bfdc04/lib/wasix/exec/src/process.rs:1229
+delta MiB 0.216
+0x5dd2ec053832 alloc::alloc::alloc /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/alloc.rs:156
+0x5dd2e69ba948 <edge_runtime::instance::manager::InstanceRunProperties>::new /tmp/wasmopticon-edge-fix/crates/runtime/src/instance/manager.rs:?
+0x5dd2e5ecfc37 <edge_runtime::instance::manager::InstanceManagerInner>::run::{closure#0}::{closure#0} /tmp/wasmopticon-edge-fix/crates/runtime/src/instance/manager.rs:1715
+0x5dd2e5ed9f61 <core::time::Duration as core::clone::Clone>::clone /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/time.rs:79
+0x5dd2e5ef2d20 core::ptr::drop_glue::<semver::Version> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848
+0x5dd2e602dfb8 <time::date::Date>::checked_add_std /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/time-0.3.53/src/date.rs:871
+0x5dd2e61478b8 <rand::rngs::thread::ReseedingCore as rand_core::block::Generator>::generate /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/rand-0.10.2/src/rngs/thread.rs:53
+0x5dd2ec1b5313 tokio::runtime::scheduler::multi_thread::queue::pack /tmp/edge-density-cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.3/src/runtime/scheduler/multi_thread/queue.rs:596

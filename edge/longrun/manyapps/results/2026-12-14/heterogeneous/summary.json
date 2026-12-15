@@ -1,0 +1,276 @@
+{
+  "verified": true,
+  "distinct_deployed_webcs": 11,
+  "warm_requests": 23,
+  "phases": {
+    "baseline": {
+      "instances": 0,
+      "memory_current": 109666304,
+      "anon": 105275392,
+      "file": 147456,
+      "shmem": 0,
+      "inactive_file": 147456,
+      "pss_kb": 236214,
+      "private_dirty_kb": 102812,
+      "threads": 38,
+      "kernel_stack": 606208,
+      "pagetables": 1363968,
+      "image_memfds": {},
+      "checks_ok": 0,
+      "checks_total": 0,
+      "max_round_p95_s": null,
+      "optimistic_image_sharing_bytes": 0,
+      "optimistic_share_of_cgroup": 0.0
+    },
+    "unique": {
+      "instances": 11,
+      "memory_current": 1893949440,
+      "anon": 1587105792,
+      "file": 291594240,
+      "shmem": 200323072,
+      "inactive_file": 91271168,
+      "pss_kb": 1915272,
+      "private_dirty_kb": 1584488,
+      "threads": 119,
+      "kernel_stack": 1949696,
+      "pagetables": 7761920,
+      "image_memfds": {
+        "allocated_bytes": 199962624,
+        "count": 11,
+        "logical_bytes": 280166400
+      },
+      "checks_ok": 66,
+      "checks_total": 66,
+      "max_round_p95_s": 0.07,
+      "optimistic_image_sharing_bytes": 132030464,
+      "optimistic_share_of_cgroup": 0.0697
+    },
+    "replicas_2": {
+      "instances": 15,
+      "memory_current": 2073743360,
+      "anon": 1696845824,
+      "file": 359075840,
+      "shmem": 267599872,
+      "inactive_file": 91475968,
+      "pss_kb": 2034373,
+      "private_dirty_kb": 1703388,
+      "threads": 140,
+      "kernel_stack": 2277376,
+      "pagetables": 8314880,
+      "image_memfds": {
+        "allocated_bytes": 267108352,
+        "count": 15,
+        "logical_bytes": 374407168
+      },
+      "checks_ok": 90,
+      "checks_total": 90,
+      "max_round_p95_s": 0.02,
+      "optimistic_image_sharing_bytes": 199077888,
+      "optimistic_share_of_cgroup": 0.096
+    },
+    "replicas_4": {
+      "instances": 23,
+      "memory_current": 2398507008,
+      "anon": 1883824128,
+      "file": 493928448,
+      "shmem": 402153472,
+      "inactive_file": 91766784,
+      "pss_kb": 2240461,
+      "private_dirty_kb": 1909448,
+      "threads": 187,
+      "kernel_stack": 3047424,
+      "pagetables": 9293824,
+      "image_memfds": {
+        "allocated_bytes": 401399808,
+        "count": 23,
+        "logical_bytes": 562888704
+      },
+      "checks_ok": 138,
+      "checks_total": 138,
+      "max_round_p95_s": 0.023,
+      "optimistic_image_sharing_bytes": 333369344,
+      "optimistic_share_of_cgroup": 0.139
+    }
+  },
+  "image_groups": {
+    "2d56838e3dfcecb7dc99c6a91be8d4790e307936fab6b67d3be4dfd5e0cf0f01": [
+      {
+        "case": "static/static-web-server",
+        "router": "hetero-static-static-web-server-0",
+        "inode": 30167,
+        "allocated_bytes": 1179648,
+        "logical_bytes": 2228224
+      },
+      {
+        "case": "static/static-web-server",
+        "router": "hetero-static-static-web-server-1",
+        "inode": 31954,
+        "allocated_bytes": 1179648,
+        "logical_bytes": 2228224
+      },
+      {
+        "case": "static/static-web-server",
+        "router": "hetero-static-static-web-server-2",
+        "inode": 29243,
+        "allocated_bytes": 1179648,
+        "logical_bytes": 2228224
+      },
+      {
+        "case": "static/static-web-server",
+        "router": "hetero-static-static-web-server-3",
+        "inode": 31046,
+        "allocated_bytes": 1179648,
+        "logical_bytes": 2228224
+      }
+    ],
+    "8f7930fd30ace7b307acfa6f37baeb4945306b7fdf90cd90a3a87c6d9569cb5c": [
+      {
+        "case": "static/static-website",
+        "router": "hetero-static-static-website-0",
+        "inode": 31949,
+        "allocated_bytes": 872448,
+        "logical_bytes": 1900544
+      }
+    ],
+    "9cccd7b52cb8421d5a6379e771f5bf98de84b80466ad6766fa44f3cb5e9767df": [
+      {
+        "case": "python/flask-starter-suite",
+        "router": "hetero-python-flask-starter-suite-0",
+        "inode": 31950,
+        "allocated_bytes": 4493312,
+        "logical_bytes": 20971520
+      },
+      {
+        "case": "python/python-http-server-suite",
+        "router": "hetero-python-python-http-server-suite-0",
+        "inode": 31025,
+        "allocated_bytes": 4456448,
+        "logical_bytes": 20971520
+      },
+      {
+        "case": "python/fastapi-http-suite",
+        "router": "hetero-python-fastapi-http-suite-0",
+        "inode": 31951,
+        "allocated_bytes": 4550656,
+        "logical_bytes": 20971520
+      },
+      {
+        "case": "python/flask-starter-suite",
+        "router": "hetero-python-flask-starter-suite-1",
+        "inode": 30217,
+        "allocated_bytes": 4493312,
+        "logical_bytes": 20971520
+      },
+      {
+        "case": "python/flask-starter-suite",
+        "router": "hetero-python-flask-starter-suite-2",
+        "inode": 31980,
+        "allocated_bytes": 4493312,
+        "logical_bytes": 20971520
+      },
+      {
+        "case": "python/flask-starter-suite",
+        "router": "hetero-python-flask-starter-suite-3",
+        "inode": 30234,
+        "allocated_bytes": 4493312,
+        "logical_bytes": 20971520
+      }
+    ],
+    "7b14d9a8aa7155708c454ecae18ea1f9680cf9bb1cbf758a91785383b7d35fda": [
+      {
+        "case": "php/php-starter-suite",
+        "router": "hetero-php-php-starter-suite-0",
+        "inode": 31026,
+        "allocated_bytes": 15810560,
+        "logical_bytes": 16908288
+      },
+      {
+        "case": "php/phpix-starter:workers-1",
+        "router": "hetero-php-phpix-starter-workers-1-0",
+        "inode": 29217,
+        "allocated_bytes": 15810560,
+        "logical_bytes": 16908288
+      },
+      {
+        "case": "php/phpix-io-suite:upload",
+        "router": "hetero-php-phpix-io-suite-upload-0",
+        "inode": 31952,
+        "allocated_bytes": 15810560,
+        "logical_bytes": 16908288
+      },
+      {
+        "case": "php/php-starter-suite",
+        "router": "hetero-php-php-starter-suite-1",
+        "inode": 31955,
+        "allocated_bytes": 15810560,
+        "logical_bytes": 16908288
+      },
+      {
+        "case": "php/php-starter-suite",
+        "router": "hetero-php-php-starter-suite-2",
+        "inode": 29244,
+        "allocated_bytes": 15810560,
+        "logical_bytes": 16908288
+      },
+      {
+        "case": "php/php-starter-suite",
+        "router": "hetero-php-php-starter-suite-3",
+        "inode": 30243,
+        "allocated_bytes": 15810560,
+        "logical_bytes": 16908288
+      }
+    ],
+    "6b692abcf39037d7922d33a60365502a7015a7920bfc8e3be62a02ea4745baf7": [
+      {
+        "case": "javascript/fastify-edgejs",
+        "router": "hetero-javascript-fastify-edgejs-0",
+        "inode": 31953,
+        "allocated_bytes": 45662208,
+        "logical_bytes": 54132736
+      },
+      {
+        "case": "javascript/node-http-edgejs",
+        "router": "hetero-javascript-node-http-edgejs-0",
+        "inode": 31035,
+        "allocated_bytes": 45662208,
+        "logical_bytes": 54132736
+      },
+      {
+        "case": "javascript/hono-edgejs",
+        "router": "hetero-javascript-hono-edgejs-0",
+        "inode": 30208,
+        "allocated_bytes": 45654016,
+        "logical_bytes": 54132736
+      },
+      {
+        "case": "javascript/fastify-edgejs",
+        "router": "hetero-javascript-fastify-edgejs-1",
+        "inode": 29242,
+        "allocated_bytes": 45662208,
+        "logical_bytes": 54132736
+      },
+      {
+        "case": "javascript/fastify-edgejs",
+        "router": "hetero-javascript-fastify-edgejs-2",
+        "inode": 30244,
+        "allocated_bytes": 45662208,
+        "logical_bytes": 54132736
+      },
+      {
+        "case": "javascript/fastify-edgejs",
+        "router": "hetero-javascript-fastify-edgejs-3",
+        "inode": 29261,
+        "allocated_bytes": 45662208,
+        "logical_bytes": 54132736
+      }
+    ]
+  },
+  "heartbeat": {
+    "t": 1797271563.2879827,
+    "event": "heartbeat",
+    "rounds": 18,
+    "ok": 102,
+    "total": 102,
+    "bad": []
+  }
+}

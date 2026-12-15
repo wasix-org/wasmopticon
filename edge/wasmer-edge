@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""WASMER_BIN shim that serves a fixture's `wasmer run --publish` from Edge.
+
+Every other invocation (non-`run` subcommands, `run --help`, and `run`
+without --publish, i.e. one-shot helpers and v1-style --net runs) is passed to the real v2 CLI
+in $WASMER_V2. A server run is turned into an HttpRouter upsert on the local
+Edge node, then hostproxy.py serves the published host port and forwards to
+Edge with the router's Host. See edge/README.md.
+
+Environment:
+  WASMER_V2        real v2 `wasmer` binary
+  EDGE_BIN         `edge` binary
+  EDGE_STATE       state dir written by stage.py and node.sh
+  EDGE_CASE        suite case label (set by wasix-suite.py --edge)
+  EDGE_HOST_ALIAS  address guests use for the host loopback (default 10.0.2.2)
+  EDGE_ATTEMPT     attempt number, part of the router name
+  EDGE_EDGEJS_ENGINE  quickjs (default) or external: serve an Edge.js package
+                   through the external-engine package stage.py derived
+  EDGE_WORK        per-attempt evidence dir (router JSON, shim log); falls
+                   back to WASMER_DIR
+"""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+VALUE_FLAGS = {
+    "--env", "-e", "--include-webc", "--publish", "-p", "--entrypoint", "--volume", "--mapdir",
+    "--dir", "--command-name", "--cache-dir", "--registry", "--cwd", "--forward-host-env",
+    "--invoke", "--stack-size", "--hostname",
+}
+BOOL_FLAGS = {"--cranelift", "--llvm", "--singlepass", "--v8", "--wamr", "--wasmi", "--offline", "--net", "--quiet", "-q"}
+BIND_KEYS = {"HOST", "SERVER_HOST", "BIND", "BIND_HOST", "LISTEN_HOST"}
+
+
+def passthrough(argv, why):
+    v2 = os.environ.get("WASMER_V2")
+    if not v2:
+        sys.exit("wasmer-edge: set WASMER_V2 to the v2 wasmer binary")
+    log({"event": "passthrough", "why": why, "argv": argv})
+    os.execv(v2, [v2, *argv])
+
+
+def log(event):
+    directory = os.environ.get("EDGE_WORK") or os.environ.get("WASMER_DIR")
+    if not directory:
+        return
+    Path(directory).mkdir(parents=True, exist_ok=True)
+    with open(Path(directory) / "edge-shim.log", "a") as handle:
+        handle.write(json.dumps({"t": round(time.time(), 6), **event}) + "\n")
+
+
+def parse(argv):
+    flags = {}
+    positional = []
+    i = 0
+    while i < len(argv):
+        item = argv[i]
+        # Like the CLI, flags may follow the package; only `--` ends flag parsing.
+        if item == "--":
+            positional.extend(argv[i + 1:] or [])
+            break
+        elif item.startswith("-") and "=" in item and item.split("=", 1)[0] in VALUE_FLAGS:
+            name, value = item.split("=", 1)
+            flags.setdefault(name, []).append(value)
+        elif item in VALUE_FLAGS:
+            flags.setdefault(item, []).append(argv[i + 1])
+            i += 1
+        elif item.startswith("--net="):
+            # Network rules have no router equivalent; Edge applies its own policy.
+            flags.setdefault("--net", []).append(item.split("=", 1)[1])
+        elif item in BOOL_FLAGS:
+            flags.setdefault(item, []).append(True)
+        elif item.startswith("-"):
+            sys.exit(f"wasmer-edge: unsupported `wasmer run` flag {item}; teach edge/wasmer-edge about it")
+        else:
+            positional.append(item)
+        i += 1
+    if not positional:
+        sys.exit("wasmer-edge: no package given")
+    args = positional[1:]
+    if args[:1] == ["--"]:
+        args = args[1:]
+    return flags, positional[0], args
+
+
+def sha256(path):
+    with open(path, "rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def host_mounts(flags):
+    """(host dir, guest path) pairs from --volume HOST:GUEST, --mapdir GUEST:HOST and --dir DIR."""
+    mounts = [tuple(v.split(":", 1)) for v in flags.get("--volume", [])]
+    mounts += [tuple(reversed(v.split(":", 1))) for v in flags.get("--mapdir", [])]
+    mounts += [(v, v) for v in flags.get("--dir", [])]
+    for host, guest in mounts:
+        if not Path(host).is_dir():
+            sys.exit(f"wasmer-edge: host mount {host} is not a directory")
+    return mounts
+
+
+def edge_volumes(state, name, mounts):
+    """Map host mounts to Edge shared volumes whose data directory is the host directory.
+
+    A shared volume lives in <volumes.local.path>/<id>/data as plain host files.
+    Pre-creating `data` as a symlink to the host directory before the first
+    mount makes the guest's writes visible on the host and vice versa. The id
+    is derived from the router and both paths, so every run gets a new volume.
+    """
+    if not mounts:
+        return []
+    found = re.search(r"^  volumes:\n(?:    .*\n)*?    local:\n      path: (.+)$", (state / "platform.yaml").read_text(), re.M)
+    if not found:
+        sys.exit("wasmer-edge: no instance_executor volumes.local.path in platform.yaml")
+    root = Path(found.group(1).strip().strip('"'))
+    volumes = []
+    for i, (host, guest) in enumerate(mounts):
+        host = Path(host).resolve()
+        volume_id = uuid.uuid5(uuid.NAMESPACE_URL, f"wasmer-edge:{name}:{guest}:{host}")
+        volume = root / str(volume_id)
+        volume.mkdir(parents=True, exist_ok=True)
+        data = volume / "data"
+        if data.is_symlink() or not data.exists():
+            data.unlink(missing_ok=True)
+            data.symlink_to(host, target_is_directory=True)
+        volumes.append({"name": f"host{i}", "source": {"shared": {"id": str(volume_id)}}, "mounts": [{"mount_path": guest}]})
+        log({"event": "volume", "host": str(host), "guest": guest, "id": str(volume_id), "dir": str(volume)})
+    return volumes
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv or argv[0] != "run" or "--help" in argv[1:] or "-h" in argv[1:]:
+        passthrough(argv, "not a server run")
+    flags, package, args = parse(argv[1:])
+    if "--publish" not in flags and "-p" not in flags:
+        # One-shot helpers (migrations, CLIs) and v1-style --net runs stay on the CLI.
+        passthrough(argv, "run without --publish")
+
+    state = Path(os.environ["EDGE_STATE"])
+    index = json.loads((state / "index.json").read_text())
+    package_sha = sha256(package)
+    package_id = index["webc"].get(package_sha)
+    if not package_id:
+        sys.exit(f"wasmer-edge: {package} (sha256 {package_sha}) is not staged; restage needed (edge/stage.py, node.sh restart)")
+    engine = os.environ.get("EDGE_EDGEJS_ENGINE") or "quickjs"
+    if engine == "external":
+        package_id = index.get("external", {}).get(package_sha)
+        if not package_id:
+            sys.exit(f"wasmer-edge: no external Edge.js package derived from {package} (sha256 {package_sha}); "
+                     "restage needed (edge/stage.py, node.sh restart)")
+    elif engine != "quickjs":
+        sys.exit(f"wasmer-edge: unknown EDGE_EDGEJS_ENGINE={engine}; use quickjs or external")
+    for registry in flags.get("--include-webc", []):
+        for webc in Path(registry).glob("*/*/*.webc"):
+            if sha256(webc) not in index["webc"]:
+                sys.exit(f"wasmer-edge: registry WebC {webc} is not staged; restage needed")
+    mounts = host_mounts(flags)
+
+    publish = (flags.get("--publish") or flags.get("-p"))[0]
+    parts = publish.split(":")
+    listen_host, listen_port = (parts[0], parts[1]) if len(parts) == 3 else ("127.0.0.1", parts[0])
+
+    case = os.environ.get("EDGE_CASE") or str(Path(package).resolve().parent)
+    name = slug(f"{case}-edge-{os.environ.get('EDGE_ATTEMPT', '1')}")[:60].strip("-")
+    domain = f"{name}.edge.localhost"
+
+    app_env = {}
+    for entry in index["cases"].values():
+        if entry["package_sha256"] == package_sha:
+            app_env = entry["app_env"]
+            break
+    alias = os.environ.get("EDGE_HOST_ALIAS", "10.0.2.2")
+    env = dict(app_env)
+    rewritten = {}
+    # The test's own address (the --publish listen port) becomes the router
+    # domain, as hostproxy.py maps it in Origin and Referer, so an app's ORIGIN
+    # or public URL agrees with the Origin the guest sees. Other loopback
+    # addresses (databases, upstreams on the host) go to the host alias.
+    loopback = re.compile(r"(?<![\w.-])(127\.0\.0\.1|localhost)(?::(\d+))?\b")
+    for item in flags.get("--env", []) + flags.get("-e", []):
+        key, _, value = item.partition("=")
+        if key not in BIND_KEYS and re.search(r"\b(127\.0\.0\.1|localhost)\b", value):
+            rewritten[key] = value
+            value = loopback.sub(lambda m: domain if m.group(2) == listen_port else alias + (":" + m.group(2) if m.group(2) else ""), value)
+        env[key] = value
+
+    volumes = edge_volumes(state, name, mounts)
+    spawn = {
+        "source": package_id,
+        "capabilities": {
+            **({"fs": {"volumes": volumes}} if volumes else {}),
+            "web_gateway": {"expose_detailed_errors": True},
+            "wasi": {"env_vars": [{"name": k, "value": v} for k, v in env.items()], **({"cli_args": args} if args else {})},
+        },
+    }
+    if memory := os.environ.get("EDGE_MEMORY_LIMIT"):
+        spawn["capabilities"]["memory"] = {"limit": memory}
+    if entrypoint := (flags.get("--entrypoint") or [None])[0]:
+        spawn["command"] = entrypoint
+    entity = {
+        "kind": "wasmer.io/HttpRouter.v1alpha1",
+        "meta": {"name": name},
+        "spec": {"domains": [domain], "routes": [{"handler": {"spawn": spawn}}]},
+    }
+    work = Path(os.environ.get("EDGE_WORK") or os.environ.get("WASMER_DIR") or ".")
+    work.mkdir(parents=True, exist_ok=True)
+    router_path = work / "edge-router.json"
+    router_path.write_text(json.dumps(entity, indent=2) + "\n")
+    edge = os.environ["EDGE_BIN"]
+    api_env = {**os.environ, **json.loads((state / "api.env.json").read_text())}
+    started = time.time()
+    upsert = subprocess.run([edge, "api", "confdb", "entity-upsert", str(router_path)], env=api_env, capture_output=True, text=True)
+    log({"event": "upsert", "router": name, "domain": domain, "package": package_id, "sha256": package_sha, "edgejs_engine": engine,
+         "rewritten_env": rewritten, "code": upsert.returncode, "stderr": upsert.stderr[-2000:],
+         "seconds": round(time.time() - started, 3)})
+    if upsert.returncode != 0:
+        sys.stderr.write(upsert.stderr)
+        sys.exit(f"wasmer-edge: router upsert failed for {name}")
+    print(f"wasmer-edge: router {name} -> {package_id}, serving {listen_host}:{listen_port} as Host {domain}", flush=True)
+
+    node = json.loads((state / "node.json").read_text())
+    proxy = [
+        sys.executable, str(HERE / "hostproxy.py"),
+        "--listen", f"{listen_host}:{listen_port}", "--host", domain,
+        "--upstream", f"127.0.0.1:{node['http_port']}",
+        # On exit, delete the router rather than purging with a request: a purge
+        # request is served by a fresh instance, which restarts the app (DB
+        # connections, volume writes) after the test ended. The test's own
+        # instance then idles out (reuse_last_instance_ttl_secs).
+        "--events", str(work / "edge-shim.log"),
+        "--on-exit", f"{edge} api confdb entity-delete wasmer.io/HttpRouter.v1alpha1:{name}",
+        "--tail-log", node["log"], "--tail-match", domain, "--tail-workload", package_id.split("@")[0],
+    ]
+    log({"event": "exec_proxy", "argv": proxy})
+    os.execve(sys.executable, proxy, api_env)
+
+
+if __name__ == "__main__":
+    main()

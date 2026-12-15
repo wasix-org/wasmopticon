@@ -1,0 +1,20 @@
+kind: wasmer.io/HttpRouter.v1alpha1
+meta:
+  name: lr-fastify
+spec:
+  domains:
+  - lr-fastify.edge.localhost
+  routes:
+  - handler:
+      spawn:
+        source: wasmopticon/javascript-fastify-edgejs@0.0.0-s4822feee
+        capabilities:
+          web_gateway:
+            expose_detailed_errors: true
+          wasi:
+            env_vars:
+            - name: HOST
+              value: 0.0.0.0
+            - name: PORT
+              value: '8080'
+        command: start
