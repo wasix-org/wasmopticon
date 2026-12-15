@@ -52,7 +52,8 @@ TEMPLATES = {
     "php": "php-php-starter-suite",
 }
 OUT = pathlib.Path(os.environ.get("DENSITY_OUT", ROOT / ".density")).resolve()
-OUT.mkdir(exist_ok=True)
+OUT.mkdir(parents=True, exist_ok=True)
+PHP_BLOCKING_THREADS_MAX = os.environ.get("DENSITY_PHP_BLOCKING_THREADS_MAX")
 
 
 def api(*args):
@@ -221,6 +222,13 @@ def upsert(name, source):
     entity["meta"]["name"] = name
     entity["spec"]["domains"] = [name + ".edge.localhost"]
     entity["spec"]["routes"][0]["handler"]["spawn"]["source"] = source
+    if cat == "php" and PHP_BLOCKING_THREADS_MAX:
+        if int(PHP_BLOCKING_THREADS_MAX) < 1:
+            raise ValueError("DENSITY_PHP_BLOCKING_THREADS_MAX must be positive")
+        wasi = entity["spec"]["routes"][0]["handler"]["spawn"]["capabilities"].setdefault("wasi", {})
+        variables = wasi.setdefault("env_vars", [])
+        variables[:] = [row for row in variables if row["name"] != "PHPIX_BLOCKING_THREADS_MAX"]
+        variables.append({"name": "PHPIX_BLOCKING_THREADS_MAX", "value": PHP_BLOCKING_THREADS_MAX})
     path = OUT / (name + ".json")
     path.write_text(json.dumps(entity))
     api("confdb", "entity-upsert", str(path))
@@ -250,6 +258,7 @@ def run(classes, tag):
                 "settle_s": 8,
                 "health_rate_per_app": 0.5,
                 "health_s": 12,
+                "php_blocking_threads_max": PHP_BLOCKING_THREADS_MAX,
             }
         )
         write({"event": "sample", **sample("baseline")})

@@ -54,3 +54,10 @@ but that would be a **new runtime mechanism** requiring design agreement,
 correctness tests and a larger performance study. Even if its observed
 per-router saving held, roughly 30+ MiB anon per PHPix router remains in
 this 1→4 probe; it does not resolve the main density gap alone.
+
+A [matched open-loop load follow-up](PHP-BLOCKING-LOAD.md) found that the
+max+1 table can raise CPU and p99 for one router at 600 requests/s, while
+four routers with a controlled blocking-thread cap showed no penalty in two
+short repeats. Uncapped high-rate results were dominated by PHPix guest
+thread-pool growth and HTTP 503s, so this table mutation is still not a
+production recommendation.

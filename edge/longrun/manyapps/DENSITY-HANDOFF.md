@@ -2,6 +2,22 @@
 
 **Follow-up:** The [diagnostic correction](DENSITY-CORRECTION.md) contains fixed-time request scheduling, corrected VMA parsing, reruns, peaks and a PHPix 0→1→4 mapping/drain trace. Its qualified findings supersede the corresponding claims below.
 
+**2026-12-15 update:** A file-backed local artifact fix is open as
+[Edge draft PR #3118](https://github.com/wasmerio/edge/pull/3118); the
+[A/B and raw results](ARTIFACT-OWNERSHIP.md) show 251 MiB lower cgroup memory
+at 64 PHPix routers and 491.5 MiB lower at 16 mixed routers. Subsequent
+[VM tracing](VM-COUNT-TRACE.md) found about seven PHPix VMs/router and one
+shared compiled Artifact. A [guest table diagnostic](TABLE-MAX-DIAGNOSTIC.md)
+isolated ~20.5 MiB anon at four routers but changes guest semantics. The
+[high-rate PHPix load follow-up](PHP-BLOCKING-LOAD.md) found a larger,
+configurable guest blocking-thread pool effect: at four routers and 600
+requests/s each, `PHPIX_BLOCKING_THREADS_MAX=4` served all 36,000 requests
+in two fresh-process runs while unset produced HTTP 503s, hundreds of
+additional guest-named threads and much higher anon. This opt-in setting is
+for the tested four-CPU fixture; earlier baseline rows below retain their
+original unset configuration. The historical decision-status section below
+predates these follow-ups.
+
 ## Scope, inputs and protocol
 
 The [per-app report](EDGE-DENSITY-RESULTS.md), [heterogeneous report](HETEROGENEOUS-DENSITY-RESULTS.md), [harness](density.py), [profile helper](profile.py) and [raw results](results/2026-12-14/) are on [wasmopticon PR #6](https://github.com/wasix-org/wasmopticon/pull/6). Fixture source is wasmopticon commit `ce7bbf6d7f2dc737b5fc22df76912b30ee304d5b`; published benchmark commits are [`9aaadd5`](https://github.com/wasix-org/wasmopticon/commit/9aaadd521afc36fa70e763de78d2816988b87500) and [`380cf29`](https://github.com/wasix-org/wasmopticon/commit/380cf29). The Edge release is `v2026-12-13_3_09f7f25_dev1`, source commit [`09f7f25`](https://github.com/wasmerio/edge/tree/09f7f25be0e1d3d484cf55a31c795389a385bc9c), executable SHA-256 `3f80277a4b3a1ae277f9e75f889b1e1cee09f8ce67012fdcd64071c703663f92`, with wasmer-next pinned to [`9bfdc04`](https://github.com/wasmerio/wasmer-next/tree/9bfdc04cc6f23c48e142ccb90386a449e6b5da11). WebCs used Wasmer 8.0.0-alpha.1 (SHA-256 `62289e55b47c1e4a9c0a42a4d160ee59f21d9fec8310d054223a091ce07500a4`) and Anybuild 0.33.3. Exact WebC hashes are in the [per-app provenance](EDGE-DENSITY-RESULTS.md#provenance-and-reproduction) and [11-package manifest](results/2026-12-14/heterogeneous/fixture-manifest.json).
@@ -37,6 +53,6 @@ Different Python packages had identical initialized-image SHA-256s; the three PH
 
 ## Decision status and next evidence
 
-**No wasmer-next or Edge runtime code has been changed.** The user has not approved a new image-sharing mechanism. The present evidence rules out changing only the admission cap, PHP parallelism or the tested cache caps as an answer to Fastify/PHPix resident costs. It also rules out treating mapped virtual size as resident memory and shows that perfect image interning alone cannot address most memory in the 11-app mix. Skipping image freezing for non-Asyncify modules is a separate hypothesis: initialized pages would remain anonymous, so removing shmem does **not** by itself imply an equal total-memory saving. It needs a design agreement and a controlled before/after build.
+**At the time of this original handoff, no wasmer-next or Edge runtime code had been changed.** The user has not approved a new image-sharing mechanism. The present evidence rules out changing only the admission cap, PHP parallelism or the tested cache caps as an answer to Fastify/PHPix resident costs. It also rules out treating mapped virtual size as resident memory and shows that perfect image interning alone cannot address most memory in the 11-app mix. Skipping image freezing for non-Asyncify modules is a separate hypothesis: initialized pages would remain anonymous, so removing shmem does **not** by itself imply an equal total-memory saving. It needs a design agreement and a controlled before/after build.
 
 The requested anonymous-memory attribution remains **in progress**. Current grouped `smaps` and cgroup samples show anon dominance and guest-memory tails, but do not distinguish exact V8 heap, PHP/Python heaps, allocator arenas or every userspace thread stack. Next: collect address-level mapping deltas at no-app, one per class, 11 distinct and 23 copies; read available jemalloc statistics (the Edge CLI can use jemalloc), distinguish resident committed pages from reservations, and test drain/reclaim under the same cap. Check allocator/cache retention before calling a leak. If a concrete high-impact change emerges, locate its source path and smallest sibling regression test, propose its design under AGENTS.md, and only then implement or benchmark it. Both benchmark services are stopped; 116 GiB of disk was free after cleanup.
