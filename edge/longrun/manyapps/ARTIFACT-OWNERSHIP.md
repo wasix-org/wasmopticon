@@ -166,3 +166,52 @@ artifact; the next process's disk-cache hit benefits. Binary-Wasm
 preparation is a separate follow-up candidate with a 110.8 MiB logical
 upper bound in this four-class mix; it needs an owner-lifetime design and
 resident A/B before a source change.
+
+## Per-class 1→4 comparison and fix PR (2026-12-15 UTC)
+
+The [Edge fix is draft PR #3118](https://github.com/wasmerio/edge/pull/3118)
+(commit `f017e25`). Its focused Linux Rust regression test passed: one test
+loaded a saved artifact from the filesystem cache, found its file in
+`/proc/self/maps`, and serialized the loaded module. `cargo fmt --all --
+--check` and `git diff --check` passed. The test command was
+`cargo test --locked --release -p edge-runtime loaded_artifact_maps_the_cache_file --quiet`
+with Rust 1.100.0. No runtime engine or guest source was changed.
+
+Fresh-process [per-class raw runs](results/2026-12-14/artifact-owner/perclass/)
+used the same two binaries, four WebCs, warm disk artifacts, cgroup and CPU
+limit, eight-second settle and six fixed-deadline health rounds per step.
+Each baseline and candidate class passed 30/30 identity checks across 1 and
+4 routers. The table shows the settled 4-router step; `file` includes `shmem`.
+All memory values are MiB. Peak is cgroup `memory.peak` since process start,
+so it includes startup and earlier steps.
+
+| Class | Release cgroup / anon / file / shmem | Candidate cgroup / anon / file / shmem | Release / candidate peak | Release / candidate PSS |
+| --- | ---: | ---: | ---: | ---: |
+| Static Web Server | 187.3 / 162.3 / 19.1 / 4.6 | **135.6 / 125.1 / 4.7 / 4.6** | 193.2 / 140.8 | 322.6 / 273.1 |
+| Flask | 434.6 / 358.2 / 69.7 / 17.3 | **254.6 / 231.2 / 17.4 / 17.3** | 445.3 / 262.3 | 585.3 / 454.2 |
+| External Edge.js Fastify | 815.2 / 551.1 / 256.9 / 174.3 | **544.1 / 363.1 / 174.4 / 174.3** | 862.7 / 610.9 | 813.5 / 614.8 |
+| PHPix | 649.8 / 560.9 / 60.4 / 60.4 | **419.6 / 312.4 / 60.4 / 60.4** | see VMA run / see VMA run | see VMA run / see VMA run |
+
+The corresponding single-router settled cgroup values were static 171.8→122.1,
+Flask 354.6→177.4, external Edge.js Fastify 605.7→332.5, and PHPix
+487.1→256.1 MiB. Thus all four classes show a large loaded-module intercept
+saving. The 1→4 slopes remain material, especially Fastify and PHPix, and
+this loader change does not explain or remove them. In the external Edge.js
+run, `memory.peak` at one candidate router was 447.7 MiB while settled was
+332.5 MiB; peak headroom remains relevant even when settled memory improves.
+
+The local cache path includes target, engine identity and artifact version.
+The new API validates native format, architecture and artifact version, while
+both old and new paths trust the local cache hit rather than re-hashing the
+filename key. Edge publishes artifacts using a temporary file and atomic
+rename. The file-backed API requires no in-place modification of a live cache
+file. On Linux, replacing or unlinking a path preserves existing mappings and
+open file handles for guest execution; however, administrative deletion of a
+live path can make later `Module::serialize` or `size` fail because those
+methods reopen the pathname. This limitation is stated in the fix PR and
+should be considered during review.
+
+The binary-Wasm `prepare_for_compile(...).into_owned()` copy remains a
+separate source-level opportunity. Its four-command logical-size bound is
+110.8 MiB; there is no measured resident saving or density gain yet, and
+changing it needs owner-lifetime validation.
