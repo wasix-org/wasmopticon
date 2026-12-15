@@ -34,11 +34,16 @@ ENV = {
     "EDGE_NODEAPI_SERVER": "127.0.0.1",
 }
 INDEX = json.loads((STATE / "index.json").read_text())["cases"]
+SOURCE_CASES = {
+    "static": ("static/static-web-server", "package_id"),
+    "python": ("python/flask-starter-suite", "package_id"),
+    "node": ("javascript/fastify-edgejs", "external_package_id"),
+    "php": ("php/php-starter-suite", "package_id"),
+}
 SOURCES = {
-    "static": INDEX["static/static-web-server"]["package_id"],
-    "python": INDEX["python/flask-starter-suite"]["package_id"],
-    "node": INDEX["javascript/fastify-edgejs"]["external_package_id"],
-    "php": INDEX["php/php-starter-suite"]["package_id"],
+    kind: INDEX[case][field]
+    for kind, (case, field) in SOURCE_CASES.items()
+    if case in INDEX and field in INDEX[case]
 }
 TEMPLATES = {
     "static": "static-static-web-server",
