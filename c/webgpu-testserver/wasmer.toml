@@ -1,0 +1,9 @@
+[[module]]
+name = "app"
+source = "app.wasm"
+abi = "wasi"
+
+[[command]]
+name = "app"
+module = "app"
+runner = "wasi"
