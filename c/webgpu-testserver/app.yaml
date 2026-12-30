@@ -1,0 +1,6 @@
+kind: wasmer.io/App.v0
+name: webgpu-testserver
+package: .
+capabilities:
+  memory:
+    limit: 512MB
